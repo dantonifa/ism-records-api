@@ -16,7 +16,7 @@ const submissionFields = new Set([
   'grades',
 ]);
 
-const gradeFields = new Set(['studentId', 'score', 'comments']);
+const gradeFields = new Set(['studentId', 'score', 'comments', 'operation']);
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0;
@@ -80,12 +80,18 @@ function validateGradeSubmission(body) {
       return { error: 'Each grade must include a valid studentId' };
     }
 
-    if (
+    if (grade.operation !== undefined && !['set', 'remove'].includes(grade.operation)) {
+      return { error: 'Each grade operation must be set or remove' };
+    }
+    if (grade.operation === 'remove' && grade.score !== undefined) {
+      return { error: 'A removal request must not include a score' };
+    }
+    if (grade.operation !== 'remove' && (
       typeof grade.score !== 'number' ||
       !Number.isFinite(grade.score) ||
       grade.score < MIN_SCORE ||
       grade.score > MAX_SCORE
-    ) {
+    )) {
       return {
         error: `Each grade score must be a finite number between ${MIN_SCORE} and ${MAX_SCORE}`,
       };

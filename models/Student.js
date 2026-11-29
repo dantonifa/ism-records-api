@@ -67,6 +67,7 @@ const studentSchema = new mongoose.Schema(
       },
       default: "active",
     },
+    gradeReviewVersion: { type: Number, default: 0, select: false },
   },
   {
     timestamps: true,
