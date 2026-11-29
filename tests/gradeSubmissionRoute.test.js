@@ -45,4 +45,13 @@ test("grade submission requires a teacher and an assigned roster", async (t) => 
   assert.equal(result.data.teacherId, String(teacherId));
   assert.equal(result.data.grades[0].comments, "Good work");
   assert.equal(result.data.status, "PENDING_REVIEW");
+
+  for (const term of ["Q1", "Q2", "Q3", "Q4", "parcial1", "parcial2", "parcial3", "parcial4"]) {
+    const accepted = await submit(request({ ...payload, term: ` ${term} ` }));
+    assert.equal(accepted.status, 201);
+    assert.equal((await accepted.json()).data.term, term);
+  }
+  for (const term of ["Q5", "parcial5", ""]) {
+    assert.equal((await submit(request({ ...payload, term }))).status, 400);
+  }
 });

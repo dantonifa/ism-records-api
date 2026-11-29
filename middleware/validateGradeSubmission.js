@@ -2,7 +2,10 @@ const GradeSubmission = require('../models/GradeSubmission');
 
 const MIN_SCORE = 0;
 const MAX_SCORE = 100;
-const ALLOWED_TERMS = new Set(['parcial1', 'parcial2', 'parcial3', 'parcial4']);
+const ALLOWED_TERMS = new Set([
+  'Q1', 'Q2', 'Q3', 'Q4',
+  'parcial1', 'parcial2', 'parcial3', 'parcial4',
+]);
 
 const submissionFields = new Set([
   'teacherId',
