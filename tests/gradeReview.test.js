@@ -93,6 +93,40 @@ test("approves or rejects pending rosters without changing unrelated grades", as
   assert.equal(findRecords.mock.callCount(), 2);
 });
 
+test("approves submissions using either term format", async (t) => {
+  const { createGradeReviewHandler } = await import("../lib/gradeReview.js");
+  const approve = createGradeReviewHandler("approve", async () => true);
+  const submission = {
+    status: "PENDING_REVIEW",
+    year: 2026,
+    subjectId: "math",
+    courseSection: "A",
+    grades: [{ studentId: "student-1", score: 85 }],
+    save: t.mock.fn(async () => {}),
+  };
+  const record = {
+    studentId: "student-1",
+    set: t.mock.fn(),
+    save: t.mock.fn(async () => {}),
+  };
+  t.mock.method(mongoose, "connect", async () => mongoose);
+  t.mock.method(mongoose.connection, "transaction", async (callback) => callback({}));
+  t.mock.method(GradeSubmission, "findById", () => ({ session: async () => submission }));
+  t.mock.method(Record, "find", () => ({ session: async () => [record] }));
+
+  for (let quarter = 1; quarter <= 4; quarter++) {
+    for (const term of [`Q${quarter}`, `parcial${quarter}`]) {
+      submission.status = "PENDING_REVIEW";
+      submission.term = term;
+      assert.equal((await approve(request({ year: 2026 }), context)).status, 200);
+      assert.deepEqual(record.set.mock.calls.at(-1).arguments, [`grades.parcial${quarter}`, 85]);
+    }
+  }
+  submission.status = "PENDING_REVIEW";
+  submission.term = "parcial5";
+  assert.equal((await approve(request({ year: 2026 }), context)).status, 422);
+});
+
 test("batch approval validates access and IDs before starting a transaction", async (t) => {
   const { createBatchApprovalHandler } = await import("../lib/gradeReview.js");
   const transaction = t.mock.method(mongoose.connection, "transaction", async (callback) => callback({}));
@@ -160,7 +194,7 @@ test("batch approval aborts for a failed or overlapping roster", async (t) => {
   assert.equal(commits.mock.callCount(), 0);
 
   submission.status = "PENDING_REVIEW";
-  finalRoster = { ...submission };
+  finalRoster = { ...submission, term: "parcial1" };
   assert.equal((await approve(request(payload))).status, 409);
   assert.equal(aborts.mock.callCount(), 2);
   assert.equal(commits.mock.callCount(), 0);
