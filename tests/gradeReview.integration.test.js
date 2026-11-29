@@ -4,7 +4,7 @@ const { test } = require("node:test");
 
 const testUri = process.env.GRADE_REVIEW_MONGO_TEST_URI;
 
-test("batch approval rolls back all writes on a real MongoDB transaction", { skip: !testUri }, async () => {
+test("batch approval rolls back all writes on a real MongoDB transaction", { skip: !testUri }, async (t) => {
   const uri = new URL(testUri);
   assert.equal(uri.hostname, "127.0.0.1", "Integration tests require a local MongoDB instance");
   assert.equal(uri.username, "", "Integration tests require an isolated database without credentials");
@@ -66,7 +66,30 @@ test("batch approval rolls back all writes on a real MongoDB transaction", { ski
     );
 
     const secondRecord = await Record.create(record("test-student-b"));
-    await Enrollment.create({ student: students[1]._id, course: course._id });
+    const secondEnrollment = await Enrollment.create({ student: students[1]._id, course: course._id });
+    for (const [model, method, id] of [
+      [Course, "updateOne", course._id],
+      [Student, "updateMany", students[1]._id],
+      [Enrollment, "updateMany", secondEnrollment._id],
+    ]) {
+      const original = model[method];
+      let archived = false;
+      const lock = t.mock.method(model, method, async function (...args) {
+        if (!archived) {
+          archived = true;
+          await model.findByIdAndUpdate(id, { $set: { status: "archived" } });
+        }
+        return original.apply(this, args);
+      });
+      try {
+        assert.equal((await approve(request(ids))).status, 409);
+        assert.equal((await Record.findById(firstRecord._id)).grades.parcial1, 0);
+        assert.equal((await Record.findById(secondRecord._id)).grades.parcial1, 0);
+      } finally {
+        lock.mock.restore();
+        await model.findByIdAndUpdate(id, { $set: { status: "active" } });
+      }
+    }
     assert.equal((await approve(request(ids))).status, 200);
     assert.equal((await Record.findById(firstRecord._id)).grades.parcial1, 85);
     assert.equal((await Record.findById(secondRecord._id)).grades.parcial1, 90);

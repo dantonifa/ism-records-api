@@ -63,4 +63,15 @@ test("grade submission requires a teacher and an assigned roster", async (t) => 
   const removed = await submit(request(removal));
   assert.equal(removed.status, 201);
   assert.equal((await removed.json()).data.grades[0].expectedScore, 0);
+
+  for (const term of ["Q1", "Q2", "Q3", "Q4", "parcial1", "parcial2", "parcial3", "parcial4"]) {
+    const accepted = await submit(request({ ...payload, term: ` ${term} ` }));
+    assert.equal(accepted.status, 201);
+    const data = (await accepted.json()).data;
+    assert.equal(data.term, term);
+    assert.equal(data.grades[0].expectedScore, ["Q1", "parcial1"].includes(term) ? 0 : null);
+  }
+  for (const term of ["Q5", "parcial5", ""]) {
+    assert.equal((await submit(request({ ...payload, term }))).status, 400);
+  }
 });

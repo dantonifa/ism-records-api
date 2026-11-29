@@ -9,11 +9,14 @@ const Course = require("../models/Course");
 const Enrollment = require("../models/Enrollment");
 const reviewer = { _id: new mongoose.Types.ObjectId() };
 
-function mockReferences(t) {
+function mockReferences(t, matched = { course: 1, students: 1, enrollments: 1 }) {
   const student = { _id: new mongoose.Types.ObjectId(), studentId: "student-1", firstName: "Test", lastName: "Student", gradeLevel: "10" };
   t.mock.method(Course, "findOne", () => ({ session: async () => ({ _id: new mongoose.Types.ObjectId() }) }));
   t.mock.method(Student, "find", () => ({ session: async () => [student] }));
-  t.mock.method(Enrollment, "find", () => ({ session: async () => [{ student: student._id }] }));
+  t.mock.method(Enrollment, "find", () => ({ session: async () => [{ _id: new mongoose.Types.ObjectId(), student: student._id }] }));
+  t.mock.method(Course, "updateOne", async () => ({ matchedCount: matched.course }));
+  t.mock.method(Student, "updateMany", async () => ({ matchedCount: matched.students }));
+  t.mock.method(Enrollment, "updateMany", async () => ({ matchedCount: matched.enrollments }));
 }
 
 const submissionId = new mongoose.Types.ObjectId().toString();
@@ -40,6 +43,18 @@ test("grade review routes deny access before touching MongoDB", async (t) => {
   assert.equal(connect.mock.callCount(), 0);
 });
 
+test("single and batch approvals reject years outside 2000 to 2100", async (t) => {
+  const { createGradeReviewHandler, createBatchApprovalHandler } = await import("../lib/gradeReview.js");
+  const connect = t.mock.method(mongoose, "connect");
+  const approve = createGradeReviewHandler("approve", async () => reviewer);
+  const batch = createBatchApprovalHandler(async () => reviewer);
+  for (const year of [1999, 2101, 2026.5]) {
+    assert.equal((await approve(request({ year }), context)).status, 400);
+    assert.equal((await batch(request({ year, submissionIds: [submissionId] }))).status, 400);
+  }
+  assert.equal(connect.mock.callCount(), 0);
+});
+
 test("approves or rejects pending rosters without changing unrelated grades", async (t) => {
   const { createGradeReviewHandler } = await import("../lib/gradeReview.js");
   const approve = createGradeReviewHandler("approve", async () => reviewer);
@@ -50,6 +65,7 @@ test("approves or rejects pending rosters without changing unrelated grades", as
     subjectId: "math",
     courseSection: "A",
     term: "Q2",
+    year: 2026,
     grades: [{ studentId: "student-1", score: 85 }],
     save: t.mock.fn(async () => {}),
   };
@@ -107,6 +123,75 @@ test("approves or rejects pending rosters without changing unrelated grades", as
   assert.equal(submission.status, "REJECTED");
   assert.equal(submission.rejectionReason, "Check scores");
   assert.equal(findRecords.mock.callCount(), 2);
+});
+
+test("approval blocks submissions without a recorded year", async (t) => {
+  const { createGradeReviewHandler } = await import("../lib/gradeReview.js");
+  const approve = createGradeReviewHandler("approve", async () => reviewer);
+  const submission = {
+    status: "PENDING_REVIEW",
+    grades: [{ studentId: "student-1", score: 85 }],
+    save: t.mock.fn(async () => {}),
+  };
+  t.mock.method(mongoose, "connect", async () => mongoose);
+  t.mock.method(mongoose.connection, "transaction", async (callback) => callback({}));
+  t.mock.method(GradeSubmission, "findById", () => ({ session: async () => submission }));
+  const findRecords = t.mock.method(Record, "find");
+  assert.equal((await approve(request({ year: 2026 }), context)).status, 409);
+  assert.equal(submission.save.mock.callCount(), 0);
+  assert.equal(findRecords.mock.callCount(), 0);
+});
+
+test("approval stops if a referenced enrollment changes", async (t) => {
+  const { createGradeReviewHandler } = await import("../lib/gradeReview.js");
+  const approve = createGradeReviewHandler("approve", async () => reviewer);
+  const submission = {
+    status: "PENDING_REVIEW", subjectId: "MATH", courseSection: "A", term: "Q1", year: 2026,
+    grades: [{ studentId: "student-1", score: 85 }], save: t.mock.fn(async () => {}),
+  };
+  t.mock.method(mongoose, "connect", async () => mongoose);
+  t.mock.method(mongoose.connection, "transaction", async (callback) => callback({}));
+  mockReferences(t, { course: 1, students: 1, enrollments: 0 });
+  t.mock.method(GradeSubmission, "findById", () => ({ session: async () => submission }));
+  const findRecords = t.mock.method(Record, "find");
+  assert.equal((await approve(request({ year: 2026 }), context)).status, 409);
+  assert.equal(submission.save.mock.callCount(), 0);
+  assert.equal(findRecords.mock.callCount(), 0);
+});
+
+test("approves submissions using either term format", async (t) => {
+  const { createGradeReviewHandler } = await import("../lib/gradeReview.js");
+  const approve = createGradeReviewHandler("approve", async () => reviewer);
+  const submission = {
+    status: "PENDING_REVIEW",
+    year: 2026,
+    subjectId: "math",
+    courseSection: "A",
+    grades: [{ studentId: "student-1", score: 85 }],
+    save: t.mock.fn(async () => {}),
+  };
+  const record = {
+    studentId: "student-1",
+    set: t.mock.fn(),
+    save: t.mock.fn(async () => {}),
+  };
+  t.mock.method(mongoose, "connect", async () => mongoose);
+  t.mock.method(mongoose.connection, "transaction", async (callback) => callback({}));
+  mockReferences(t);
+  t.mock.method(GradeSubmission, "findById", () => ({ session: async () => submission }));
+  t.mock.method(Record, "find", () => ({ session: async () => [record] }));
+
+  for (let quarter = 1; quarter <= 4; quarter++) {
+    for (const term of [`Q${quarter}`, `parcial${quarter}`]) {
+      submission.status = "PENDING_REVIEW";
+      submission.term = term;
+      assert.equal((await approve(request({ year: 2026 }), context)).status, 200);
+      assert.deepEqual(record.set.mock.calls.at(-1).arguments, [`grades.parcial${quarter}`, 85]);
+    }
+  }
+  submission.status = "PENDING_REVIEW";
+  submission.term = "parcial5";
+  assert.equal((await approve(request({ year: 2026 }), context)).status, 422);
 });
 
 test("batch approval validates access and IDs before starting a transaction", async (t) => {
@@ -228,7 +313,7 @@ test("batch approval aborts for a failed or overlapping roster", async (t) => {
   assert.equal(commits.mock.callCount(), 0);
 
   submission.status = "PENDING_REVIEW";
-  finalRoster = { ...submission };
+  finalRoster = { ...submission, term: "parcial1" };
   assert.equal((await approve(request(payload))).status, 409);
   assert.equal(aborts.mock.callCount(), 2);
   assert.equal(commits.mock.callCount(), 0);
