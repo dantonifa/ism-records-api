@@ -78,10 +78,10 @@
   transform: rotate(180deg);
 }
 
-/* Dropdown Folder Panel */
+/* Dropdown Folder Panel (flush at top: 100% to eliminate hover gap) */
 .ism-dropdown-menu {
   position: absolute;
-  top: calc(100% + 4px);
+  top: 100%;
   left: 0;
   min-width: 195px;
   background-color: #ffffff;

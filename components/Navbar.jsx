@@ -29,8 +29,8 @@ const NAV_GROUPS = [
     label: "GRADES & RECORDS",
     items: [
       { label: "Records", href: "/records.html", externalStatic: true },
-      { label: "Grades", href: "/grades" },
-      { label: "Review Grades", href: "/review-grades" },
+      { label: "Grades", href: "/grades/entry" },
+      { label: "Review Grades", href: "/grades/review" },
     ],
   },
   {
