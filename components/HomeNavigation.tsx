@@ -4,7 +4,19 @@ import { useState } from 'react';
 import Link from 'next/link';
 import SignOutButton from './SignOutButton';
 
-const MENU_GROUPS = [
+interface NavItem {
+  label: string;
+  href: string;
+  external: boolean;
+}
+
+interface MenuGroup {
+  id: string;
+  label: string;
+  items: NavItem[];
+}
+
+const MENU_GROUPS: MenuGroup[] = [
   {
     id: 'explore',
     label: 'EXPLORE',
@@ -39,10 +51,10 @@ const MENU_GROUPS = [
 ];
 
 export default function HomeNavigation() {
-  const [open, setOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState(null);
+  const [open, setOpen] = useState<boolean>(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
 
-  const toggleGroup = (groupId) => {
+  const toggleGroup = (groupId: string) => {
     setOpenGroup((prev) => (prev === groupId ? null : groupId));
   };
 
