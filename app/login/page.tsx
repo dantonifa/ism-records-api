@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { signIn } from 'next-auth/react';
 
 export default function LoginPage() {
   const [message, setMessage] = useState('');
@@ -21,21 +20,21 @@ export default function LoginPage() {
     const password = String(form.get('password') ?? '');
 
     try {
-      const result = await signIn('credentials', {
-        email,
-        password,
-        redirect: false,
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
       });
 
-      if (!result || result.error || !result.ok) {
-        setMessage(
-          'Sign-in failed. Check your email and password and confirm your account is active.'
-        );
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data?.error || 'Sign-in failed.');
         setSubmitting(false);
         return;
       }
 
-      window.location.assign(result.url || '/');
+      window.location.assign('/');
     } catch {
       setMessage('Unable to sign in. Please try again.');
       setSubmitting(false);
