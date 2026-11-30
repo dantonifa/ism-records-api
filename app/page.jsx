@@ -1,4 +1,4 @@
-import HomeNavigation from "../components/HomeNavigation";
+import Navbar from "../components/Navbar";
 import Image from "next/image";
 
 export default function HomePage() {
@@ -15,7 +15,7 @@ export default function HomePage() {
         <h1>
            INSTITUTO PRIVADO SALVADOR MONCADA
         </h1>
-        <HomeNavigation />
+        <Navbar />
     </header>
     <main>
         <div id="hero">
@@ -53,7 +53,7 @@ export default function HomePage() {
             </div>
             <div id="map">
             {/* Add a map showing the location of the school */}
-             <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3844.694031726763!2d-88.04572710000002!3d15.500881500000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f665b7a2c918901%3A0x6936e1b7cc71c24!2s%22Our%20Legacy%22%20School!5e0!3m2!1ses!2shn!4v1765008756785!5m2!1ses!2shn" width="600" height="450" allowFullScreen title="Location of Instituto Privado Salvador Moncada" />
+             <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3844.694031726763!2d-88.04572710000002!3d15.500881500000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f665b7a2c918901%3A0x6936e1b7cc71c24!2s%22Our%20Legacy%20School!5e0!3m2!1ses!2shn!4v1765008756785!5m2!1ses!2shn" width="600" height="450" allowFullScreen title="Location of Instituto Privado Salvador Moncada" />
             </div>
         </section>
     </main>
