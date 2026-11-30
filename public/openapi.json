@@ -3,65 +3,140 @@
   "info": {
     "title": "Instituto Privado Salvador Moncada API",
     "version": "1.0.0",
-    "description": "Next.js App Router API for students, courses, enrollments, grades, and academic records. Authenticated with Auth.js session cookies."
+    "description": "Next.js App Router API for students, courses, enrollments, grades, academic records, account, and admin workflows. Authenticated routes expect an Auth.js session cookie."
   },
   "servers": [
     {
-      "url": "https://ism-records-api.vercel.app",
-      "description": "Vercel production"
-    },
-    {
       "url": "http://localhost:3000",
       "description": "Local development"
+    },
+    {
+      "url": "https://ism-records-api.vercel.app",
+      "description": "Vercel production"
     }
   ],
+  "tags": [
+    { "name": "Account" },
+    { "name": "Students" },
+    { "name": "Courses" },
+    { "name": "Enrollments" },
+    { "name": "Records" },
+    { "name": "Grades" },
+    { "name": "Secretary" },
+    { "name": "Admin" },
+    { "name": "Auth" }
+  ],
   "paths": {
+    "/api/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Request an inactive staff account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Account requested" },
+          "400": { "description": "Validation failed" },
+          "409": { "description": "Email already exists" }
+        }
+      }
+    },
+    "/api/account": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "Get the signed-in account profile",
+        "responses": {
+          "200": { "description": "Account returned" },
+          "401": { "description": "Authentication required" }
+        }
+      },
+      "patch": {
+        "tags": ["Account"],
+        "summary": "Update the signed-in account name",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 2, "maxLength": 100 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Name updated" },
+          "400": { "description": "Validation failed" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/account/password": {
+      "put": {
+        "tags": ["Account"],
+        "summary": "Change the signed-in account password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["currentPassword", "newPassword"],
+                "properties": {
+                  "currentPassword": { "type": "string" },
+                  "newPassword": { "type": "string", "minLength": 8, "maxLength": 72 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password changed" },
+          "400": { "description": "Validation failed or current password incorrect" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
     "/api/students": {
       "get": {
+        "tags": ["Students"],
         "summary": "List or search student profiles",
-        "description": "Requires an active admin, staff, or teacher session. Teachers only receive assigned students.",
         "parameters": [
-          {
-            "name": "q",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" },
-            "description": "Search studentId, first name, last name, or email"
-          },
-          {
-            "name": "studentId",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" }
-          },
-          {
-            "name": "name",
-            "in": "query",
-            "required": false,
-            "schema": { "type": "string" }
-          },
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "studentId", "in": "query", "schema": { "type": "string" } },
+          { "name": "name", "in": "query", "schema": { "type": "string" } },
           {
             "name": "status",
             "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": ["active", "archived", "all"],
-              "default": "active"
-            }
+            "schema": { "type": "string", "enum": ["active", "archived", "all"], "default": "active" }
           }
         ],
         "responses": {
           "200": { "description": "Student list returned" },
-          "400": { "description": "Invalid query parameters" },
           "401": { "description": "Authentication required" },
-          "403": { "description": "Role is not authorized" },
-          "500": { "description": "Server error" }
+          "403": { "description": "Role is not authorized" }
         }
       },
       "post": {
+        "tags": ["Students"],
         "summary": "Create a student profile",
-        "description": "Requires an active admin or staff session. New profiles are always active.",
+        "description": "Admin or staff only. New profiles are always active.",
         "requestBody": {
           "required": true,
           "content": {
@@ -74,40 +149,28 @@
           "201": { "description": "Student created" },
           "400": { "description": "Validation failed" },
           "401": { "description": "Authentication required" },
-          "403": { "description": "Role is not authorized" },
-          "500": { "description": "Server error" }
+          "403": { "description": "Role is not authorized" }
         }
       }
     },
     "/api/students/{id}": {
       "get": {
+        "tags": ["Students"],
         "summary": "Get a student profile by studentId",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": {
           "200": { "description": "Student found" },
-          "401": { "description": "Authentication required" },
-          "403": { "description": "Role is not authorized" },
-          "404": { "description": "Student not found" },
-          "500": { "description": "Server error" }
+          "404": { "description": "Student not found" }
         }
       },
       "patch": {
+        "tags": ["Students"],
         "summary": "Update a student profile",
         "description": "Administrator only.",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "requestBody": {
           "required": true,
@@ -120,92 +183,388 @@
         "responses": {
           "200": { "description": "Student updated" },
           "400": { "description": "Validation failed" },
-          "401": { "description": "Authentication required" },
-          "403": { "description": "Role is not authorized" },
-          "404": { "description": "Student not found" }
+          "403": { "description": "Role is not authorized" }
         }
       },
       "delete": {
+        "tags": ["Students"],
         "summary": "Archive a student profile",
-        "description": "Administrator only. Soft-archives the profile instead of deleting it.",
+        "description": "Administrator only.",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": {
           "200": { "description": "Student archived" },
-          "401": { "description": "Authentication required" },
-          "403": { "description": "Role is not authorized" },
-          "404": { "description": "Student not found" },
-          "500": { "description": "Server error" }
+          "404": { "description": "Student not found" }
         }
       }
     },
     "/api/students/{id}/history": {
       "get": {
+        "tags": ["Students"],
         "summary": "Get a student's academic history",
-        "description": "Requires an active admin or staff session. Returns enrollments and academic records, including archived items.",
+        "description": "Admin or staff only.",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": {
           "200": { "description": "History returned" },
-          "401": { "description": "Authentication required" },
           "403": { "description": "Role is not authorized" },
-          "404": { "description": "Student not found" },
-          "500": { "description": "Server error" }
+          "404": { "description": "Student not found" }
         }
       }
     },
-    "/api/grades/submit": {
+    "/api/courses": {
+      "get": {
+        "tags": ["Courses"],
+        "summary": "List active courses",
+        "responses": {
+          "200": { "description": "Course list returned" },
+          "401": { "description": "Authentication required" }
+        }
+      },
       "post": {
-        "summary": "Submit grades for secretary review",
+        "tags": ["Courses"],
+        "summary": "Create a course",
+        "description": "Administrator only.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": false,
-                "required": ["teacherId", "subjectId", "courseSection"],
+                "required": ["code", "name"],
                 "properties": {
-                  "teacherId": { "type": "string", "description": "Teacher MongoDB ObjectId" },
-                  "subjectId": { "type": "string" },
-                  "courseSection": { "type": "string" },
-                  "term": { "type": "string" },
-                  "grades": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": ["studentId", "score"],
-                      "properties": {
-                        "studentId": { "type": "string" },
-                        "score": { "type": "number", "minimum": 0, "maximum": 100 },
-                        "comments": { "type": "string" }
-                      }
-                    }
-                  }
+                  "code": { "type": "string" },
+                  "name": { "type": "string" },
+                  "description": { "type": "string" }
                 }
               }
             }
           }
         },
         "responses": {
-          "201": { "description": "Submission created with PENDING_REVIEW status" },
-          "400": { "description": "Invalid JSON or submission" },
-          "401": { "description": "Authentication required" },
-          "403": { "description": "Role is not authorized" },
-          "500": { "description": "Submission could not be saved" }
+          "201": { "description": "Course created" },
+          "400": { "description": "Validation failed" },
+          "403": { "description": "Role is not authorized" }
+        }
+      }
+    },
+    "/api/courses/{id}": {
+      "get": {
+        "tags": ["Courses"],
+        "summary": "Get an active course",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Course found" },
+          "404": { "description": "Course not found" }
+        }
+      },
+      "patch": {
+        "tags": ["Courses"],
+        "summary": "Update a course name or description",
+        "description": "Administrator only.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Course updated" },
+          "403": { "description": "Role is not authorized" }
+        }
+      },
+      "delete": {
+        "tags": ["Courses"],
+        "summary": "Archive a course",
+        "description": "Administrator only.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Course archived" }
+        }
+      }
+    },
+    "/api/enrollments": {
+      "get": {
+        "tags": ["Enrollments"],
+        "summary": "List enrollments",
+        "responses": {
+          "200": { "description": "Enrollment list returned" },
+          "401": { "description": "Authentication required" }
+        }
+      },
+      "post": {
+        "tags": ["Enrollments"],
+        "summary": "Create an enrollment",
+        "description": "Admin or staff only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["studentId", "courseId"],
+                "properties": {
+                  "studentId": { "type": "string" },
+                  "courseId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Enrollment created" },
+          "400": { "description": "Validation failed" }
+        }
+      }
+    },
+    "/api/enrollments/{id}": {
+      "get": {
+        "tags": ["Enrollments"],
+        "summary": "Get one enrollment",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Enrollment found" },
+          "404": { "description": "Enrollment not found" }
+        }
+      },
+      "patch": {
+        "tags": ["Enrollments"],
+        "summary": "Change enrollment status",
+        "description": "Administrator only.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Enrollment updated" }
+        }
+      },
+      "delete": {
+        "tags": ["Enrollments"],
+        "summary": "Archive an enrollment",
+        "description": "Administrator only.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Enrollment archived" }
+        }
+      }
+    },
+    "/api/records": {
+      "get": {
+        "tags": ["Records"],
+        "summary": "List academic records",
+        "parameters": [
+          { "name": "studentId", "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["active", "archived"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Records returned" }
+        }
+      },
+      "post": {
+        "tags": ["Records"],
+        "summary": "Create an academic record",
+        "responses": {
+          "201": { "description": "Record created" },
+          "400": { "description": "Validation failed" }
+        }
+      }
+    },
+    "/api/records/{id}": {
+      "get": {
+        "tags": ["Records"],
+        "summary": "Get academic record(s) for a studentId",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "recordId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Record found" },
+          "404": { "description": "Record not found" }
+        }
+      },
+      "patch": {
+        "tags": ["Records"],
+        "summary": "Update non-grade record fields or restore",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "recordId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Record updated" }
+        }
+      },
+      "delete": {
+        "tags": ["Records"],
+        "summary": "Archive an academic record",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "recordId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Record archived" }
+        }
+      }
+    },
+    "/api/grades": {
+      "get": {
+        "tags": ["Grades"],
+        "summary": "List recorded grades",
+        "responses": {
+          "200": { "description": "Grades returned" }
+        }
+      },
+      "post": {
+        "tags": ["Grades"],
+        "summary": "Submit grade changes for review",
+        "description": "Teacher only. Creates pending review requests.",
+        "responses": {
+          "201": { "description": "Submission created" }
+        }
+      }
+    },
+    "/api/grades/{id}": {
+      "get": {
+        "tags": ["Grades"],
+        "summary": "Get one recorded grade",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Grade found" }
+        }
+      },
+      "patch": {
+        "tags": ["Grades"],
+        "summary": "Request a grade correction",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Correction requested" }
+        }
+      },
+      "delete": {
+        "tags": ["Grades"],
+        "summary": "Request grade removal",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Removal requested" }
+        }
+      }
+    },
+    "/api/grades/submit": {
+      "post": {
+        "tags": ["Grades"],
+        "summary": "Submit a teacher grade roster for review",
+        "responses": {
+          "201": { "description": "Submission created" },
+          "400": { "description": "Invalid submission" },
+          "403": { "description": "Roster not assigned to teacher" }
+        }
+      }
+    },
+    "/api/secretary/grades": {
+      "get": {
+        "tags": ["Secretary"],
+        "summary": "List pending grade submissions",
+        "responses": {
+          "200": { "description": "Pending submissions returned" }
+        }
+      }
+    },
+    "/api/secretary/grades/{submissionId}/approve": {
+      "put": {
+        "tags": ["Secretary"],
+        "summary": "Approve a pending grade submission",
+        "parameters": [
+          { "name": "submissionId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Submission approved" }
+        }
+      }
+    },
+    "/api/secretary/grades/{submissionId}/reject": {
+      "put": {
+        "tags": ["Secretary"],
+        "summary": "Reject a pending grade submission",
+        "parameters": [
+          { "name": "submissionId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Submission rejected" }
+        }
+      }
+    },
+    "/api/secretary/grades/batch-approve": {
+      "put": {
+        "tags": ["Secretary"],
+        "summary": "Batch-approve pending grade submissions",
+        "responses": {
+          "200": { "description": "Batch approved" }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List user accounts",
+        "description": "Administrator only.",
+        "responses": {
+          "200": { "description": "Users returned" }
+        }
+      },
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Approve or update a user account",
+        "description": "Administrator only.",
+        "responses": {
+          "200": { "description": "User updated" }
+        }
+      }
+    },
+    "/api/admin/teachers": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List teacher records",
+        "responses": {
+          "200": { "description": "Teachers returned" }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Create a teacher record",
+        "responses": {
+          "201": { "description": "Teacher created" }
+        }
+      }
+    },
+    "/api/admin/assignments": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List teaching assignments",
+        "responses": {
+          "200": { "description": "Assignments returned" }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Create a teaching assignment",
+        "responses": {
+          "201": { "description": "Assignment created" }
         }
       }
     }
@@ -215,15 +574,7 @@
       "Student": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "studentId",
-          "firstName",
-          "lastName",
-          "email",
-          "gradeLevel",
-          "section",
-          "year"
-        ],
+        "required": ["studentId", "firstName", "lastName", "email", "gradeLevel", "section", "year"],
         "properties": {
           "studentId": { "type": "string" },
           "firstName": { "type": "string" },

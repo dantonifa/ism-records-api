@@ -19,10 +19,14 @@ body {
   line-height: 1.5;
 }
 
-img,
-svg {
+img {
   max-width: 100%;
   height: auto;
+}
+
+/* Do not constrain Swagger UI icons/layout SVGs */
+.swagger-ui svg {
+  max-width: none;
 }
 
 a {
@@ -335,4 +339,64 @@ a {
 /* Keep student/app panels readable on the shared body background */
 .student-page {
   background: transparent;
+}
+
+.api-docs-page {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+.api-docs-page h1,
+.api-docs-page h2 {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.api-docs-index {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d7e7e5;
+  border-radius: 0.75rem;
+}
+
+.api-docs-index-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.api-docs-index h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.api-docs-index ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.api-docs-index li {
+  margin: 0.2rem 0;
+}
+
+.api-docs-index code {
+  font-size: 0.85rem;
+}
+
+.api-docs-swagger {
+  margin-top: 1rem;
+  background: #fff;
+  border: 1px solid #d7e7e5;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  overflow: visible;
+}
+
+.api-docs-swagger .swagger-ui .wrapper {
+  padding: 0;
+}
+
+.api-docs-swagger .swagger-ui .information-container .info {
+  margin: 1rem 0;
 }
