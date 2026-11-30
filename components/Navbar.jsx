@@ -38,7 +38,7 @@ const NAV_GROUPS = [
     label: "ACCOUNT",
     items: [
       { label: "Admin", href: "/admin" },
-      { label: "Sign In", href: "/api/auth/signin", externalStatic: true },
+      { label: "Sign In", href: "/api/auth/signin?callbackUrl=/admin" },
     ],
   },
 ];
