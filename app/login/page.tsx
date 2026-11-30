@@ -23,10 +23,11 @@ export default function LoginPage() {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         setMessage(data?.error || 'Sign-in failed.');
@@ -45,13 +46,20 @@ export default function LoginPage() {
     <main>
       <h1>Sign in</h1>
       <form onSubmit={submit}>
-        <label>
+        <label htmlFor="login-email">
           Email
-          <input name="email" type="email" required autoComplete="email" />
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+          />
         </label>
-        <label>
+        <label htmlFor="login-password">
           Password
           <input
+            id="login-password"
             name="password"
             type="password"
             required

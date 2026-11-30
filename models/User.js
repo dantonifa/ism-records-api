@@ -32,7 +32,7 @@ const userSchema = new mongoose.Schema(
     },
     isActive: {
       type: Boolean,
-      default: false,
+      default: true,
       required: true,
     },
     teacherId: {
@@ -50,10 +50,18 @@ userSchema.pre('save', async function () {
     return;
   }
 
+  // Avoid double-hashing if a bcrypt hash was already assigned
+  if (/^\$2[aby]\$\d{2}\$/.test(this.password)) {
+    return;
+  }
+
   this.password = await bcrypt.hash(this.password, 12);
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
+  if (!this.password || !candidatePassword) {
+    return false;
+  }
   return bcrypt.compare(candidatePassword, this.password);
 };
 
