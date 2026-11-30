@@ -1,39 +1,108 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Link from "next/link";
-import SignOutButton from "./SignOutButton";
+import { useState } from 'react';
+import Link from 'next/link';
+import SignOutButton from './SignOutButton';
+
+const MENU_GROUPS = [
+  {
+    id: 'explore',
+    label: 'EXPLORE',
+    items: [
+      { label: 'HOME', href: '/', external: false },
+      { label: 'DISCOVER', href: '/discover.html', external: true },
+      { label: 'REGISTER', href: '/register.html', external: true },
+      { label: 'RECORDS', href: '/records.html', external: true },
+    ],
+  },
+  {
+    id: 'academics',
+    label: 'ACADEMICS',
+    items: [
+      { label: 'STUDENTS', href: '/students', external: false },
+      { label: 'COURSES', href: '/courses', external: false },
+      { label: 'ENROLLMENTS', href: '/enrollments', external: false },
+      { label: 'GRADES', href: '/grades/entry', external: false },
+      { label: 'REVIEW GRADES', href: '/grades/review', external: false },
+    ],
+  },
+  {
+    id: 'account',
+    label: 'ACCOUNT',
+    items: [
+      { label: 'SIGN IN', href: '/login', external: false },
+      { label: 'REQUEST ACCOUNT', href: '/signup', external: false },
+      { label: 'ACCOUNT', href: '/account', external: false },
+      { label: 'ADMIN', href: '/admin', external: false },
+    ],
+  },
+];
 
 export default function HomeNavigation() {
   const [open, setOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState(null);
+
+  const toggleGroup = (groupId) => {
+    setOpenGroup((prev) => (prev === groupId ? null : groupId));
+  };
+
+  const closeAll = () => {
+    setOpen(false);
+    setOpenGroup(null);
+  };
 
   return (
     <>
       <button
         type="button"
         id="menu"
-        className={open ? "open" : ""}
-        aria-label={open ? "Close menu" : "Open menu"}
+        className={open ? 'open' : ''}
+        aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
         aria-controls="nav-container"
         onClick={() => setOpen(!open)}
       />
-      <nav id="nav-container" className={open ? "is-open" : ""} aria-label="Main navigation">
+      <nav
+        id="nav-container"
+        className={open ? 'is-open' : ''}
+        aria-label="Main navigation"
+      >
         <ul>
-          <li><Link href="/">HOME</Link></li>
-          <li><a href="/discover.html">DISCOVER</a></li>
-          <li><a href="/register.html">REGISTER</a></li>
-          <li><a href="/records.html">RECORDS</a></li>
-          <li><Link href="/students">STUDENTS</Link></li>
-          <li><Link href="/courses">COURSES</Link></li>
-          <li><Link href="/enrollments">ENROLLMENTS</Link></li>
-          <li><Link href="/login">SIGN IN</Link></li>
-          <li><Link href="/signup">REQUEST ACCOUNT</Link></li>
-          <li><Link href="/grades/entry">GRADES</Link></li>
-          <li><Link href="/grades/review">REVIEW GRADES</Link></li>
-          <li><Link href="/account">ACCOUNT</Link></li>
-          <li><Link href="/admin">ADMIN</Link></li>
-          <li><SignOutButton /></li>
+          {MENU_GROUPS.map((group) => {
+            const isExpanded = openGroup === group.id;
+
+            return (
+              <li key={group.id} className={isExpanded ? 'is-open' : ''}>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => toggleGroup(group.id)}
+                >
+                  {group.label}
+                </button>
+
+                <ul hidden={!isExpanded}>
+                  {group.items.map((item) => (
+                    <li key={`${item.href}-${item.label}`}>
+                      {item.external ? (
+                        <a href={item.href} onClick={closeAll}>
+                          {item.label}
+                        </a>
+                      ) : (
+                        <Link href={item.href} onClick={closeAll}>
+                          {item.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+
+          <li>
+            <SignOutButton />
+          </li>
         </ul>
       </nav>
     </>
