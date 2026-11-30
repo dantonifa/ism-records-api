@@ -9,6 +9,7 @@ const credentialsSchema = z.object({
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   pages: {
     signIn: '/login',
     error: '/login',
@@ -45,12 +46,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const passwordMatches = await bcrypt.compare(
-          password,
-          adminPasswordHash
-        );
+        try {
+          const passwordMatches = await bcrypt.compare(
+            password,
+            adminPasswordHash
+          );
 
-        if (!passwordMatches) {
+          if (!passwordMatches) {
+            return null;
+          }
+        } catch {
           return null;
         }
 
