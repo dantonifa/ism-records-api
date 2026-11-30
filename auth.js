@@ -1,11 +1,13 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
-import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+
+import User from './models/User.js';
+import { dbConnect } from './lib/db.js';
 
 const credentialsSchema = z.object({
   email: z.string().trim().email(),
-  password: z.string().min(1),
+  password: z.string().min(8),
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -30,33 +32,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null;
           }
 
-          const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-          const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
-
-          if (!adminEmail || !adminPasswordHash) {
-            return null;
-          }
-
           const email = parsed.data.email.toLowerCase();
           const { password } = parsed.data;
 
-          if (email !== adminEmail) {
+          await dbConnect();
+
+          const user = await User.findOne({ email }).select('+password');
+          if (!user || !user.isActive) {
             return null;
           }
 
-          const passwordMatches = await bcrypt.compare(
-            password,
-            adminPasswordHash
-          );
+          const passwordMatches = await user.comparePassword(password);
           if (!passwordMatches) {
             return null;
           }
 
           return {
-            id: 'admin',
-            name: 'Admin',
-            email: adminEmail,
-            role: 'admin',
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            role: user.role,
           };
         } catch (error) {
           console.error('Auth authorize error:', error);
