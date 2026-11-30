@@ -3,8 +3,8 @@ import bcrypt from 'bcryptjs';
 import { SignJWT } from 'jose';
 import { z } from 'zod';
 
-import User from '../../../models/User.js';
-import { dbConnect } from '../../../lib/db.js';
+import User from '../../../../models/User.js';
+import { dbConnect } from '../../../../lib/db.js';
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
