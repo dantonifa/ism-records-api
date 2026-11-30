@@ -18,34 +18,39 @@ interface MenuGroup {
 
 const MENU_GROUPS: MenuGroup[] = [
   {
-    id: 'explore',
-    label: 'EXPLORE',
+    id: 'school',
+    label: 'SCHOOL',
     items: [
-      { label: 'HOME', href: '/', external: false },
-      { label: 'DISCOVER', href: '/discover.html', external: true },
-      { label: 'REGISTER', href: '/register.html', external: true },
-      { label: 'RECORDS', href: '/records.html', external: true },
+      { label: 'Discover', href: '/discover.html', external: true },
+      { label: 'Register', href: '/register.html', external: true },
     ],
   },
   {
     id: 'academics',
     label: 'ACADEMICS',
     items: [
-      { label: 'STUDENTS', href: '/students', external: false },
-      { label: 'COURSES', href: '/courses', external: false },
-      { label: 'ENROLLMENTS', href: '/enrollments', external: false },
-      { label: 'GRADES', href: '/grades/entry', external: false },
-      { label: 'REVIEW GRADES', href: '/grades/review', external: false },
+      { label: 'Students', href: '/students', external: false },
+      { label: 'Courses', href: '/courses', external: false },
+      { label: 'Enrollments', href: '/enrollments', external: false },
+    ],
+  },
+  {
+    id: 'grades-records',
+    label: 'GRADES & RECORDS',
+    items: [
+      { label: 'Records', href: '/records.html', external: true },
+      { label: 'Grades', href: '/grades/entry', external: false },
+      { label: 'Review Grades', href: '/grades/review', external: false },
     ],
   },
   {
     id: 'account',
     label: 'ACCOUNT',
     items: [
-      { label: 'SIGN IN', href: '/login', external: false },
-      { label: 'REQUEST ACCOUNT', href: '/signup', external: false },
-      { label: 'ACCOUNT', href: '/account', external: false },
-      { label: 'ADMIN', href: '/admin', external: false },
+      { label: 'Sign In', href: '/login', external: false },
+      { label: 'Request Account', href: '/signup', external: false },
+      { label: 'Account', href: '/account', external: false },
+      { label: 'Admin', href: '/admin', external: false },
     ],
   },
 ];
@@ -80,6 +85,12 @@ export default function HomeNavigation() {
         aria-label="Main navigation"
       >
         <ul>
+          <li>
+            <Link href="/" onClick={closeAll}>
+              HOME
+            </Link>
+          </li>
+
           {MENU_GROUPS.map((group) => {
             const isExpanded = openGroup === group.id;
 
@@ -90,7 +101,7 @@ export default function HomeNavigation() {
                   aria-expanded={isExpanded}
                   onClick={() => toggleGroup(group.id)}
                 >
-                  {group.label}
+                  {group.label} {isExpanded ? '▴' : '▾'}
                 </button>
 
                 {isExpanded && (

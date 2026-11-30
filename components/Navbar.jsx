@@ -50,13 +50,11 @@ export default function Navbar({ user = null, onSignOut = null }) {
   const navRef = useRef(null);
   const triggerRefs = useRef({});
 
-  // Close menus whenever the route changes
   useEffect(() => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(event) {
       if (navRef.current && !navRef.current.contains(event.target)) {
@@ -113,7 +111,6 @@ export default function Navbar({ user = null, onSignOut = null }) {
         id="ism-nav-list"
         className={`ism-nav-list ${mobileMenuOpen ? "is-open" : ""}`}
       >
-        {/* Direct Home Link */}
         <li className="ism-nav-item">
           <Link
             href="/"
@@ -124,7 +121,6 @@ export default function Navbar({ user = null, onSignOut = null }) {
           </Link>
         </li>
 
-        {/* Grouped Dropdown Folders */}
         {NAV_GROUPS.map((group) => {
           const isOpen = openDropdown === group.id;
           const hasActiveChild = group.items.some((item) => pathname === item.href);
@@ -194,7 +190,6 @@ export default function Navbar({ user = null, onSignOut = null }) {
                   );
                 })}
 
-                {/* Sign Out action inside Account folder */}
                 {group.id === "account" && (
                   <li className="ism-dropdown-item ism-dropdown-divider">
                     {onSignOut ? (

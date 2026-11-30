@@ -1,26 +1,44 @@
-"use client";
+'use client';
 
-import { useState, type FormEvent } from "react";
-import { signIn } from "next-auth/react";
+import { useState, type FormEvent } from 'react';
+import { signIn } from 'next-auth/react';
 
 export default function LoginPage() {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("");
+    if (submitting) return;
+
+    setMessage('');
+    setSubmitting(true);
+
     const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') ?? '')
+      .trim()
+      .toLowerCase();
+    const password = String(form.get('password') ?? '');
+
     try {
-      const result = await signIn("credentials", {
-        email: form.get("email"), password: form.get("password"), redirect: false,
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
       });
-      if (!result?.ok) {
-        setMessage("Sign-in failed. Check your details and confirm your account is approved.");
-      } else {
-        window.location.assign("/");
+
+      if (!result || result.error || !result.ok) {
+        setMessage(
+          'Sign-in failed. Check your email and password and confirm your account is active.'
+        );
+        setSubmitting(false);
+        return;
       }
+
+      window.location.assign(result.url || '/');
     } catch {
-      setMessage("Unable to sign in. Please try again.");
+      setMessage('Unable to sign in. Please try again.');
+      setSubmitting(false);
     }
   }
 
@@ -28,12 +46,27 @@ export default function LoginPage() {
     <main>
       <h1>Sign in</h1>
       <form onSubmit={submit}>
-        <label>Email <input name="email" type="email" required autoComplete="email" /></label>
-        <label>Password <input name="password" type="password" required autoComplete="current-password" /></label>
-        <button type="submit">Sign in</button>
+        <label>
+          Email
+          <input name="email" type="email" required autoComplete="email" />
+        </label>
+        <label>
+          Password
+          <input
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+          />
+        </label>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Signing in...' : 'Sign in'}
+        </button>
       </form>
       <p role="status">{message}</p>
-      <p><a href="/signup">Request an account</a></p>
+      <p>
+        <a href="/signup">Request an account</a>
+      </p>
     </main>
   );
 }
