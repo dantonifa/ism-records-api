@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import SiteHeader from "../../components/SiteHeader";
+import SiteFooter from "../../components/SiteFooter";
 
 interface RegistrationResponse {
   success: boolean;
@@ -20,7 +23,11 @@ export default function SignupPage() {
       const response = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.get("name"), email: form.get("email"), password: form.get("password") }),
+        body: JSON.stringify({
+          name: form.get("name"),
+          email: form.get("email"),
+          password: form.get("password"),
+        }),
       });
       const data: RegistrationResponse = await response.json();
       if (response.ok && data.success && data.message) {
@@ -35,17 +42,40 @@ export default function SignupPage() {
   }
 
   return (
-    <main>
-      <h1>Request an account</h1>
-      <p>An administrator must approve your account before you can sign in.</p>
-      <form onSubmit={submit}>
-        <label>Name <input name="name" required minLength={2} maxLength={100} autoComplete="name" /></label>
-        <label>Email <input name="email" type="email" required autoComplete="email" /></label>
-        <label>Password <input name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
-        <button type="submit">Request account</button>
-      </form>
-      <p role="status">{message}</p>
-      <p><a href="/login">Sign in</a></p>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="site-main">
+        <section className="auth-panel">
+          <h1>Request an account</h1>
+          <p>An administrator must approve your account before you can sign in.</p>
+          <form className="auth-form" onSubmit={submit}>
+            <label>
+              Name
+              <input name="name" required minLength={2} maxLength={100} autoComplete="name" />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" required autoComplete="email" />
+            </label>
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+              />
+            </label>
+            <button type="submit">Request account</button>
+          </form>
+          <p role="status">{message}</p>
+          <p>
+            <Link href="/login">Sign in</Link>
+          </p>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 
 export const metadata = {
@@ -13,8 +14,9 @@ export default async function ThanksPage({ searchParams }) {
 
   return (
     <>
-      <header>
-        <div className="heading">
+      <SiteHeader />
+      <main className="site-main">
+        <section className="site-thanks">
           <h1>Thank you for registering!</h1>
           {firstName || lastName ? (
             <p>
@@ -28,8 +30,8 @@ export default async function ThanksPage({ searchParams }) {
           <p>
             <Link href="/signup">Request a staff account</Link>
           </p>
-        </div>
-      </header>
+        </section>
+      </main>
       <SiteFooter />
     </>
   );

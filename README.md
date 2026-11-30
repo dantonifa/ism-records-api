@@ -196,9 +196,9 @@ deployment URL and role-specific steps needed to access the demo.
 - Archiving a student or course does not automatically archive its enrollments.
 - Grade review requires MongoDB transaction support. The integration test
   requires an isolated local replica set and is skipped without one.
-- Shared static assets remain under `public/images`, `public/styles`, and
-  `public/openapi.json`. Marketing and records pages now use App Router routes
-  such as `/discover`, `/register`, `/records`, and `/thanks`.
+- Shared static assets remain under `public/images`, `public/styles/site.css`,
+  and `public/openapi.json`. Marketing and auth pages use the shared site header
+  and footer across mobile and desktop layouts.
 
 ## Project resources
 

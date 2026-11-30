@@ -4,19 +4,17 @@ export default function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer>
+    <footer className="site-footer">
       <div id="flag-container">
         <div id="text">
-          <p>
-            &copy;{year} | Instituto Privado Salvador Moncada | Honduras
-          </p>
+          <p>&copy;{year} | Instituto Privado Salvador Moncada | Honduras</p>
         </div>
         <div id="flag">
           <Image
             src="/images/honduras_flag.webp"
             alt="Honduras Flag"
-            width={80}
-            height={48}
+            width={120}
+            height={60}
           />
         </div>
       </div>
@@ -30,6 +28,9 @@ export default function SiteFooter() {
         <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" title="Visit our LinkedIn page">
           <Image src="/images/Linkedin_icon.svg" alt="LinkedIn" width={32} height={32} />
         </a>
+      </div>
+      <div id="update">
+        <p>Academic records platform for school staff</p>
       </div>
     </footer>
   );

@@ -128,10 +128,10 @@ export default function Navbar({ user = null, onSignOut = null }) {
               key={group.id}
               className={`ism-nav-item ism-dropdown ${isOpen ? "is-open" : ""}`}
               onMouseEnter={() => {
-                if (window.innerWidth > 820) setOpenDropdown(group.id);
+                if (window.innerWidth >= 768) setOpenDropdown(group.id);
               }}
               onMouseLeave={() => {
-                if (window.innerWidth > 820) setOpenDropdown(null);
+                if (window.innerWidth >= 768) setOpenDropdown(null);
               }}
             >
               <button
