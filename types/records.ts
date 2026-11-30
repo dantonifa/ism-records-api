@@ -5,6 +5,8 @@ export interface Student {
   studentId: string;
   firstName: string;
   lastName: string;
+  email?: string;
+  phone?: string;
   gradeLevel: string;
   section: string;
   year: number;
@@ -33,4 +35,6 @@ export interface ApiResponse<T> {
   error?: string;
   canManage?: boolean;
   canCreate?: boolean;
+  canViewHistory?: boolean;
+  count?: number;
 }

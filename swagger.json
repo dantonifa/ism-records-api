@@ -3,22 +3,23 @@
   "info": {
     "title": "Instituto Privado Salvador Moncada API",
     "version": "1.0.0",
-    "description": "Simplified API documentation for student records and teacher profiles"
+    "description": "Next.js App Router API for students, courses, enrollments, grades, and academic records. Authenticated with Auth.js session cookies."
   },
   "servers": [
     {
-      "url": "https://cse-341-ism-records-api.onrender.com",
-      "description": "Production Render Server"
+      "url": "https://ism-records-api.vercel.app",
+      "description": "Vercel production"
     },
     {
       "url": "http://localhost:3000",
-      "description": "Local Development Server"
+      "description": "Local development"
     }
   ],
   "paths": {
     "/api/students": {
       "get": {
         "summary": "List or search student profiles",
+        "description": "Requires an active admin, staff, or teacher session. Teachers only receive assigned students.",
         "parameters": [
           {
             "name": "q",
@@ -48,38 +49,19 @@
               "enum": ["active", "archived", "all"],
               "default": "active"
             }
-          },
-          {
-            "name": "x-user-role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["administrator", "teacher", "staff"]
-            }
           }
         ],
         "responses": {
           "200": { "description": "Student list returned" },
           "400": { "description": "Invalid query parameters" },
-          "401": { "description": "Missing role header" },
+          "401": { "description": "Authentication required" },
           "403": { "description": "Role is not authorized" },
           "500": { "description": "Server error" }
         }
       },
       "post": {
         "summary": "Create a student profile",
-        "parameters": [
-          {
-            "name": "x-user-role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["administrator", "teacher", "staff"]
-            }
-          }
-        ],
+        "description": "Requires an active admin or staff session. New profiles are always active.",
         "requestBody": {
           "required": true,
           "content": {
@@ -91,7 +73,7 @@
         "responses": {
           "201": { "description": "Student created" },
           "400": { "description": "Validation failed" },
-          "401": { "description": "Missing role header" },
+          "401": { "description": "Authentication required" },
           "403": { "description": "Role is not authorized" },
           "500": { "description": "Server error" }
         }
@@ -106,20 +88,11 @@
             "in": "path",
             "required": true,
             "schema": { "type": "string" }
-          },
-          {
-            "name": "x-user-role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["administrator", "teacher", "staff"]
-            }
           }
         ],
         "responses": {
           "200": { "description": "Student found" },
-          "401": { "description": "Missing role header" },
+          "401": { "description": "Authentication required" },
           "403": { "description": "Role is not authorized" },
           "404": { "description": "Student not found" },
           "500": { "description": "Server error" }
@@ -127,21 +100,13 @@
       },
       "patch": {
         "summary": "Update a student profile",
+        "description": "Administrator only.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": { "type": "string" }
-          },
-          {
-            "name": "x-user-role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["administrator", "teacher", "staff"]
-            }
           }
         ],
         "requestBody": {
@@ -155,33 +120,46 @@
         "responses": {
           "200": { "description": "Student updated" },
           "400": { "description": "Validation failed" },
-          "401": { "description": "Missing role header" },
+          "401": { "description": "Authentication required" },
           "403": { "description": "Role is not authorized" },
           "404": { "description": "Student not found" }
         }
       },
       "delete": {
-        "summary": "Archive a student profile (remove from normal use)",
+        "summary": "Archive a student profile",
+        "description": "Administrator only. Soft-archives the profile instead of deleting it.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
             "schema": { "type": "string" }
-          },
-          {
-            "name": "x-user-role",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": ["administrator", "teacher", "staff"]
-            }
           }
         ],
         "responses": {
           "200": { "description": "Student archived" },
-          "401": { "description": "Missing role header" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Role is not authorized" },
+          "404": { "description": "Student not found" },
+          "500": { "description": "Server error" }
+        }
+      }
+    },
+    "/api/students/{id}/history": {
+      "get": {
+        "summary": "Get a student's academic history",
+        "description": "Requires an active admin or staff session. Returns enrollments and academic records, including archived items.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "History returned" },
+          "401": { "description": "Authentication required" },
           "403": { "description": "Role is not authorized" },
           "404": { "description": "Student not found" },
           "500": { "description": "Server error" }
@@ -225,148 +203,9 @@
         "responses": {
           "201": { "description": "Submission created with PENDING_REVIEW status" },
           "400": { "description": "Invalid JSON or submission" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Role is not authorized" },
           "500": { "description": "Submission could not be saved" }
-        }
-      }
-    },
-    "/teachers": {
-      "get": {
-        "summary": "Get all teacher profiles",
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      },
-      "post": {
-        "summary": "Create a new teacher profile",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Teacher"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created"
-          },
-          "400": {
-            "description": "Validation Failed"
-          }
-        }
-      }
-    },
-    "/teachers/{id}": {
-      "get": {
-        "summary": "Get teacher by teacherId",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "put": {
-        "summary": "Update teacher profile properties",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Teacher"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Updated"
-          },
-          "400": {
-            "description": "Validation Failed"
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete teacher file completely",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Deleted Successfully"
-          }
-        }
-      }
-    },
-    "/records": {
-      "get": {
-        "summary": "Get all student records",
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
-      },
-      "post": {
-        "summary": "Create a new student record",
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        }
-      }
-    },
-    "/records/{id}": {
-      "get": {
-        "summary": "Get student record by studentId",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
         }
       }
     }
@@ -393,8 +232,7 @@
           "phone": { "type": "string" },
           "gradeLevel": { "type": "string" },
           "section": { "type": "string" },
-          "year": { "type": "integer", "minimum": 2000, "maximum": 2100 },
-          "status": { "type": "string", "enum": ["active", "archived"] }
+          "year": { "type": "integer", "minimum": 2000, "maximum": 2100 }
         }
       },
       "StudentUpdate": {
@@ -409,27 +247,6 @@
           "section": { "type": "string" },
           "year": { "type": "integer", "minimum": 2000, "maximum": 2100 },
           "status": { "type": "string", "enum": ["active", "archived"] }
-        }
-      },
-      "Teacher": {
-        "type": "object",
-        "required": ["teacherId", "name", "department", "email"],
-        "properties": {
-          "teacherId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "department": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "phone": {
-            "type": "string"
-          }
         }
       }
     }

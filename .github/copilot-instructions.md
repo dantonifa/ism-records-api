@@ -23,17 +23,13 @@ behavior.
   access. The connection string is provided through `MONGODB_URI`; never commit
   credentials or hard-code a deployment URI.
 - The GitHub-connected Next.js application is currently deployed on Vercel.
-  The older Express server is separate and references a Render deployment.
-- Authentication provider selection is still pending. Do not add Auth.js,
-  Clerk, or a custom authentication system without a documented team decision.
+- Authentication uses Auth.js credentials with server-side role checks.
 - Authorization must be enforced server-side with role checks and input
   validation for protected records and API requests.
 
-The repository currently contains both Next.js App Router code and an existing
-Express/Mongoose API. Preserve the behavior of the area being changed and
-follow its established entry point. Do not migrate unrelated code as part of a
-feature. Treat the Express server and `public/` static site as separate
-existing code; do not assume they run when using `npm run dev`.
+Use the Next.js App Router as the only application runtime (`npm run dev`).
+Do not reintroduce an Express server. Shared images and styles live in
+`public/`; prefer App Router pages over legacy static HTML.
 
 ## Repository structure
 
@@ -41,11 +37,11 @@ existing code; do not assume they run when using `npm run dev`.
 - `app/grades/entry/` contains the grade submission page and its CSS module.
 - `models/` contains Mongoose models (records, teachers, grade submissions,
   and related entities).
-- `lib/db.js` provides the Next.js MongoDB connection; `controllers/` and
-  `middleware/` contain shared grade-submission logic.
-- `public/` contains static pages, assets, scripts, and styles. `server.js`,
-  `routes/`, and `config/` support the older Express server.
-- `tests/` contains Node.js tests for grade submissions.
+- `lib/db.js` provides the MongoDB connection; `lib/` handlers and
+  `middleware/` contain shared request logic.
+- `public/` contains assets, styles, and the OpenAPI file served at
+  `/openapi.json`. Swagger UI is available at `/api-docs`.
+- `tests/` contains Node.js tests for handlers and workflows.
 - `docs/` contains the project specification and team meeting notes.
 
 ## Existing data and conventions

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import "../../students.css";
+import Link from "next/link";
 import StudentForm from "../../../../components/students/StudentForm";
 import {
   ErrorMessage,
@@ -74,9 +74,9 @@ export default function EditStudentPage() {
 
   return (
     <main className="student-page">
-      <a className="student-back" href={`/students/${studentId || ""}`}>
+      <Link className="student-back" href={`/students/${studentId || ""}`}>
         Back to profile
-      </a>
+      </Link>
 
       <section className="student-panel">
         <div className="student-header">

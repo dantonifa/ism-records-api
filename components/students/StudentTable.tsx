@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Student } from "../../types/records";
 
 export default function StudentTable({ students, canManage }: { students: Student[]; canManage: boolean }) {
@@ -25,10 +26,13 @@ export default function StudentTable({ students, canManage }: { students: Studen
               <td>{student.section}</td>
               <td>{student.year}</td>
               <td>
-                <a href={`/students/${student.studentId}`}>View</a>
-                {canManage && (
-                  <>{" · "}<a href={`/students/${student.studentId}/edit`}>Edit</a></>
-                )}
+                <Link href={`/students/${student.studentId}`}>View</Link>
+                {canManage ? (
+                  <>
+                    {" · "}
+                    <Link href={`/students/${student.studentId}/edit`}>Edit</Link>
+                  </>
+                ) : null}
               </td>
             </tr>
           ))}

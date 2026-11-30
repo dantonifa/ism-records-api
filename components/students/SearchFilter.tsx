@@ -11,7 +11,7 @@ export default function SearchFilter({
   query,
   onQueryChange,
   onSubmit,
-  placeholder = "Search by student ID or name",
+  placeholder = "Search by student ID, name, or email",
 }: SearchFilterProps) {
   return (
     <form className="student-search" onSubmit={onSubmit}>

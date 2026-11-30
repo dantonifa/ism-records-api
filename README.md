@@ -5,8 +5,9 @@ for administrators, teachers, and staff. The MVP supports secure account
 access, role-based permissions, student profiles, courses, enrollments, grades,
 and academic history.
 
-The repository includes a Next.js app, MongoDB models, and an older Express
-server with static pages under `public/`.
+The application is a Next.js App Router project with MongoDB models, Auth.js
+authentication, and role-based API routes under `app/api/`. Shared images and
+styles remain in `public/`.
 
 ## Team members
 
@@ -45,8 +46,7 @@ The GitHub-connected Next.js app is deployed on Vercel at
 `MONGODB_URI` and `AUTH_SECRET` securely in the appropriate Vercel environments.
 Deploy the Next.js application from the repository's `main` branch after review,
 and verify the deployment and its database connection before use.
-The older Express server is separate and references a Render deployment; do not
-assume it shares the Next.js deployment or its access controls.
+OpenAPI docs are available at `/api-docs` (spec: `/openapi.json`).
 
 ## Account permissions
 
@@ -62,8 +62,7 @@ database administrator verify it and securely set its role to `admin` and
 `isActive` to true. Review any existing user accounts before deployment; this
 change does not deactivate previously stored accounts automatically. The admin
 page can then approve accounts, link teacher accounts to teacher records, and
-assign classes and students. The legacy Express server is separate and does not
-use these Next.js access controls; do not deploy it with sensitive records.
+assign classes and students.
 
 ## Student and account API
 
@@ -197,7 +196,9 @@ deployment URL and role-specific steps needed to access the demo.
 - Archiving a student or course does not automatically archive its enrollments.
 - Grade review requires MongoDB transaction support. The integration test
   requires an isolated local replica set and is skipped without one.
-- The legacy Express server does not share the Next.js access controls.
+- Some marketing assets still exist as legacy static HTML under `public/`;
+  navigation now uses Next.js routes such as `/discover`, `/register`, and
+  `/records`.
 
 ## Project resources
 

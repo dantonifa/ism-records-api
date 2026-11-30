@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import "../students.css";
 import ConfirmDialog from "../../../components/students/ConfirmDialog";
 import {
   ErrorMessage,

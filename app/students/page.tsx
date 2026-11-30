@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import "./students.css";
 import SearchFilter from "../../components/students/SearchFilter";
 import StudentTable from "../../components/students/StudentTable";
 import {

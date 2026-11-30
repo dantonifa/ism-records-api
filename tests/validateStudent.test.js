@@ -23,7 +23,12 @@ test("rejects unexpected fields and invalid create payloads", () => {
     validateStudent({ ...validBody, nickname: "C" }).error,
     /Unexpected field/,
   );
+  assert.match(
+    validateStudent({ ...validBody, status: "archived" }).error,
+    /Unexpected field/,
+  );
   assert.match(validateStudent({}).error, /required/i);
+  assert.equal(validateStudent(validBody).data.status, "active");
 });
 
 test("supports partial updates and blocks studentId changes", () => {

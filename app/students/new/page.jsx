@@ -1,11 +1,13 @@
 "use client";
 
-import "../students.css";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import StudentForm from "../../../components/students/StudentForm";
 import { studentRequest } from "../../../lib/studentApi";
 
 export default function NewStudentPage() {
+  const router = useRouter();
+
   async function createStudent(payload) {
     const { response, payload: body } = await studentRequest("/api/students", {
       method: "POST",
@@ -17,6 +19,11 @@ export default function NewStudentPage() {
         ok: false,
         message: body.message || "Unable to create student profile.",
       };
+    }
+
+    const createdId = body.data?.studentId || payload.studentId;
+    if (createdId) {
+      router.push(`/students/${encodeURIComponent(createdId)}`);
     }
 
     return {

@@ -9,7 +9,6 @@ const createFields = new Set([
   "gradeLevel",
   "section",
   "year",
-  "status",
 ]);
 
 const updateFields = new Set([
@@ -80,6 +79,7 @@ function validateStudent(body, { partial = false } = {}) {
     return { data: payload };
   }
 
+  payload.status = "active";
   const document = new Student(payload);
   const error = document.validateSync();
   if (error) {

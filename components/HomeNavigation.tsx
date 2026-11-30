@@ -21,9 +21,9 @@ export default function HomeNavigation() {
       <nav id="nav-container" className={open ? "is-open" : ""} aria-label="Main navigation">
         <ul>
           <li><Link href="/">HOME</Link></li>
-          <li><a href="/discover.html">DISCOVER</a></li>
-          <li><a href="/register.html">REGISTER</a></li>
-          <li><a href="/records.html">RECORDS</a></li>
+          <li><Link href="/discover">DISCOVER</Link></li>
+          <li><Link href="/register">CONTACT</Link></li>
+          <li><Link href="/records">RECORDS</Link></li>
           <li><Link href="/students">STUDENTS</Link></li>
           <li><Link href="/courses">COURSES</Link></li>
           <li><Link href="/enrollments">ENROLLMENTS</Link></li>
@@ -33,6 +33,7 @@ export default function HomeNavigation() {
           <li><Link href="/grades/review">REVIEW GRADES</Link></li>
           <li><Link href="/account">ACCOUNT</Link></li>
           <li><Link href="/admin">ADMIN</Link></li>
+          <li><Link href="/api-docs">API DOCS</Link></li>
           <li><SignOutButton /></li>
         </ul>
       </nav>

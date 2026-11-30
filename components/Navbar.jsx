@@ -10,8 +10,8 @@ const NAV_GROUPS = [
     id: "school",
     label: "SCHOOL",
     items: [
-      { label: "Discover", href: "/discover.html", externalStatic: true },
-      { label: "Register", href: "/register.html", externalStatic: true },
+      { label: "Discover", href: "/discover" },
+      { label: "Contact", href: "/register" },
       { label: "Request Account", href: "/signup" },
     ],
   },
@@ -28,7 +28,7 @@ const NAV_GROUPS = [
     id: "grades-records",
     label: "GRADES & RECORDS",
     items: [
-      { label: "Records", href: "/records.html", externalStatic: true },
+      { label: "Records", href: "/records" },
       { label: "Grades", href: "/grades/entry" },
       { label: "Review Grades", href: "/grades/review" },
     ],
@@ -37,8 +37,10 @@ const NAV_GROUPS = [
     id: "account",
     label: "ACCOUNT",
     items: [
+      { label: "My Account", href: "/account" },
       { label: "Admin", href: "/admin" },
-      { label: "Sign In", href: "/api/auth/signin", externalStatic: true },
+      { label: "API Docs", href: "/api-docs" },
+      { label: "Sign In", href: "/login" },
     ],
   },
 ];
@@ -50,13 +52,11 @@ export default function Navbar({ user = null, onSignOut = null }) {
   const navRef = useRef(null);
   const triggerRefs = useRef({});
 
-  // Close menus whenever the route changes
   useEffect(() => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(event) {
       if (navRef.current && !navRef.current.contains(event.target)) {
@@ -113,7 +113,6 @@ export default function Navbar({ user = null, onSignOut = null }) {
         id="ism-nav-list"
         className={`ism-nav-list ${mobileMenuOpen ? "is-open" : ""}`}
       >
-        {/* Direct Home Link */}
         <li className="ism-nav-item">
           <Link
             href="/"
@@ -124,10 +123,9 @@ export default function Navbar({ user = null, onSignOut = null }) {
           </Link>
         </li>
 
-        {/* Grouped Dropdown Folders */}
         {NAV_GROUPS.map((group) => {
           const isOpen = openDropdown === group.id;
-          const hasActiveChild = group.items.some((item) => pathname === item.href);
+          const hasActiveChild = group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
 
           return (
             <li
@@ -163,38 +161,24 @@ export default function Navbar({ user = null, onSignOut = null }) {
                 hidden={!isOpen}
               >
                 {group.items.map((item) => {
-                  const isActive = pathname === item.href;
+                  const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
                     <li key={item.href} className="ism-dropdown-item">
-                      {item.externalStatic ? (
-                        <a
-                          href={item.href}
-                          className={`ism-dropdown-link ${isActive ? "is-active" : ""}`}
-                          onClick={() => {
-                            setOpenDropdown(null);
-                            setMobileMenuOpen(false);
-                          }}
-                        >
-                          {item.label}
-                        </a>
-                      ) : (
-                        <Link
-                          href={item.href}
-                          className={`ism-dropdown-link ${isActive ? "is-active" : ""}`}
-                          aria-current={isActive ? "page" : undefined}
-                          onClick={() => {
-                            setOpenDropdown(null);
-                            setMobileMenuOpen(false);
-                          }}
-                        >
-                          {item.label}
-                        </Link>
-                      )}
+                      <Link
+                        href={item.href}
+                        className={`ism-dropdown-link ${isActive ? "is-active" : ""}`}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() => {
+                          setOpenDropdown(null);
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        {item.label}
+                      </Link>
                     </li>
                   );
                 })}
 
-                {/* Sign Out action inside Account folder */}
                 {group.id === "account" && (
                   <li className="ism-dropdown-item ism-dropdown-divider">
                     {onSignOut ? (
