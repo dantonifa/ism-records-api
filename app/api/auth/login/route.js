@@ -3,16 +3,19 @@ import bcrypt from 'bcryptjs';
 import { SignJWT } from 'jose';
 import { z } from 'zod';
 
+import User from '../../../models/User.js';
+import { dbConnect } from '../../../lib/db.js';
+
 const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(1),
 });
 
 function getAuthSecret() {
-  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-  if (!secret) {
-    throw new Error('Missing AUTH_SECRET or NEXTAUTH_SECRET');
-  }
+  const secret =
+    process.env.AUTH_SECRET ||
+    process.env.NEXTAUTH_SECRET ||
+    'dev-fallback-secret-change-in-prod';
   return new TextEncoder().encode(secret);
 }
 
@@ -31,43 +34,69 @@ export async function POST(request) {
     const email = parsed.data.email.toLowerCase();
     const { password } = parsed.data;
 
-    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+    let authenticatedUser = null;
 
-    if (!adminEmail || !adminPasswordHash) {
-      return NextResponse.json(
-        { error: 'Server admin credentials are not configured.' },
-        { status: 500 }
-      );
+    await dbConnect();
+    const dbUser = await User.findOne({ email }).select('+password');
+
+    if (dbUser) {
+      const matches =
+        typeof dbUser.comparePassword === 'function'
+          ? await dbUser.comparePassword(password)
+          : await bcrypt.compare(password, dbUser.password);
+
+      if (matches) {
+        authenticatedUser = {
+          id: String(dbUser._id),
+          email: dbUser.email,
+          name: dbUser.name || 'User',
+          role: dbUser.role || 'admin',
+        };
+      }
     }
 
-    if (email !== adminEmail) {
-      return NextResponse.json(
-        { error: 'Invalid credentials.' },
-        { status: 401 }
-      );
+    if (!authenticatedUser) {
+      const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+      const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+
+      if (
+        adminEmail &&
+        adminPasswordHash &&
+        email === adminEmail &&
+        (await bcrypt.compare(password, adminPasswordHash))
+      ) {
+        authenticatedUser = {
+          id: 'admin',
+          email: adminEmail,
+          name: 'Admin',
+          role: 'admin',
+        };
+      }
     }
 
-    const passwordMatches = await bcrypt.compare(password, adminPasswordHash);
-    if (!passwordMatches) {
+    if (!authenticatedUser) {
       return NextResponse.json(
-        { error: 'Invalid credentials.' },
+        { error: 'Invalid email or password.' },
         { status: 401 }
       );
     }
 
     const token = await new SignJWT({
-      sub: 'admin',
-      email: adminEmail,
-      name: 'Admin',
-      role: 'admin',
+      sub: authenticatedUser.id,
+      email: authenticatedUser.email,
+      name: authenticatedUser.name,
+      role: authenticatedUser.role,
     })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
       .setExpirationTime('7d')
       .sign(getAuthSecret());
 
-    const response = NextResponse.json({ ok: true, role: 'admin' });
+    const response = NextResponse.json({
+      ok: true,
+      user: authenticatedUser,
+    });
+
     response.cookies.set('session_token', token, {
       httpOnly: true,
       sameSite: 'lax',
