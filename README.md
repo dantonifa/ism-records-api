@@ -172,7 +172,8 @@ Instituto Salvador Moncada Records helps school staff organize student
 profiles, courses, enrollments, and academic records in one application.
 Administrators, teachers, and staff have different responsibilities, so
 account approval and role-based access help limit who can see or change
-information.
+information. The primary navigation only shows links each visitor is allowed
+to use; route layouts and APIs still enforce the same role checks.
 
 In a demo, an administrator approves a requested account and creates a course.
 Staff can create a student profile and enroll the student in the course; an
@@ -181,11 +182,33 @@ code. The assigned teacher can submit grades for staff review.
 The workflow keeps submitted grades pending until an authorized reviewer
 approves them.
 
-Before a demo, configure the deployment and provision approved demo accounts
-for the roles being demonstrated. Use fictional student information and share
-temporary credentials securely with the grader; do not put credentials in the
-repository. Tell the grader the application uses Auth.js v5 and provide the
-deployment URL and role-specific steps needed to access the demo.
+### Demo login accounts (coursework graders)
+
+App URL: [https://ism-records-api.vercel.app](https://ism-records-api.vercel.app/)  
+Auth: Auth.js v5 credentials. Sign in at `/login`.
+
+Provision these approved accounts against the deployment database once with:
+
+```bash
+npm run seed:demo
+```
+
+| Role | Email | Password | Navigation and access |
+|------|-------|----------|------------------------|
+| Admin | `demo.admin@ism.example` | `DemoAdmin123!` | Academics (Students, Courses, Enrollments), Records, Review Grades, My Account, Admin. Full manage rights: approve accounts, create/edit/archive courses and students, enrollments, records, teaching assignments, and grade review. |
+| Staff | `demo.staff@ism.example` | `DemoStaff123!` | Academics (Students, Courses, Enrollments), Records, Review Grades, My Account. Can create students and enrollments, create academic records, and approve or reject pending grade submissions. Cannot open Admin or permanently edit/archive most records. |
+| Teacher | `demo.teacher@ism.example` | `DemoTeacher123!` | Academics (Students, Courses), Records, Grades entry, My Account. Linked to teacher record `DEMO-TCH-001`. Can view assigned students/records and submit grade entries for review. No Enrollments, Review Grades, or Admin. |
+
+**Guest (signed out):** Home, Discover, Contact, Request Account, API Docs, Sign In only. Academics, Grades & Records, My Account, and Admin stay hidden.
+
+Suggested grader walkthrough:
+
+1. Open the deployment URL and confirm guests only see public links.
+2. Sign in as **staff**, create a student, enroll them in a course, and open Records.
+3. Sign in as **admin**, approve any pending accounts if needed, create or edit a course, and assign the student to the teacher for that course code.
+4. Sign in as **teacher**, open Grades, submit an entry, then sign in as **staff** or **admin** and approve it under Review Grades.
+
+These demo passwords are fictional course-review accounts. Change them after the review period if the deployment remains public. Do not reuse them for production school data.
 
 ## Known issues and opportunities
 

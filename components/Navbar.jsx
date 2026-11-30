@@ -1,56 +1,78 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import "./Navbar.css";
+
+const ALL_ROLES = ["admin", "staff", "teacher"];
 
 const NAV_GROUPS = [
   {
     id: "school",
     label: "SCHOOL",
     items: [
-      { label: "Discover", href: "/discover" },
-      { label: "Contact", href: "/register" },
-      { label: "Request Account", href: "/signup" },
+      { label: "Discover", href: "/discover", roles: null },
+      { label: "Contact", href: "/register", roles: null },
+      { label: "Request Account", href: "/signup", roles: ["guest"] },
     ],
   },
   {
     id: "academics",
     label: "ACADEMICS",
     items: [
-      { label: "Students", href: "/students" },
-      { label: "Courses", href: "/courses" },
-      { label: "Enrollments", href: "/enrollments" },
+      { label: "Students", href: "/students", roles: ALL_ROLES },
+      { label: "Courses", href: "/courses", roles: ALL_ROLES },
+      { label: "Enrollments", href: "/enrollments", roles: ["admin", "staff"] },
     ],
   },
   {
     id: "grades-records",
     label: "GRADES & RECORDS",
     items: [
-      { label: "Records", href: "/records" },
-      { label: "Grades", href: "/grades/entry" },
-      { label: "Review Grades", href: "/grades/review" },
+      { label: "Records", href: "/records", roles: ALL_ROLES },
+      { label: "Grades", href: "/grades/entry", roles: ["teacher"] },
+      { label: "Review Grades", href: "/grades/review", roles: ["admin", "staff"] },
     ],
   },
   {
     id: "account",
     label: "ACCOUNT",
     items: [
-      { label: "My Account", href: "/account" },
-      { label: "Admin", href: "/admin" },
-      { label: "API Docs", href: "/api-docs" },
-      { label: "Sign In", href: "/login" },
+      { label: "My Account", href: "/account", roles: ALL_ROLES },
+      { label: "Admin", href: "/admin", roles: ["admin"] },
+      { label: "API Docs", href: "/api-docs", roles: null },
+      { label: "Sign In", href: "/login", roles: ["guest"] },
     ],
   },
 ];
 
-export default function Navbar({ user = null, onSignOut = null }) {
+function itemVisible(item, role) {
+  if (item.roles === null) return true;
+  if (item.roles.includes("guest")) return !role;
+  return Boolean(role && item.roles.includes(role));
+}
+
+export default function Navbar() {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
+  const role = status === "authenticated" ? session?.user?.role : null;
+  const userName = status === "authenticated" ? session?.user?.name : null;
+
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef(null);
   const triggerRefs = useRef({});
+
+  const visibleGroups = useMemo(
+    () =>
+      NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => itemVisible(item, role)),
+      })).filter((group) => group.items.length > 0),
+    [role],
+  );
 
   useEffect(() => {
     setOpenDropdown(null);
@@ -83,6 +105,12 @@ export default function Navbar({ user = null, onSignOut = null }) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [openDropdown]);
+
+  async function handleSignOut() {
+    setOpenDropdown(null);
+    setMobileMenuOpen(false);
+    await signOut({ callbackUrl: "/" });
+  }
 
   return (
     <nav
@@ -117,7 +145,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
           </Link>
         </li>
 
-        {NAV_GROUPS.map((group) => {
+        {visibleGroups.map((group) => {
           const isOpen = openDropdown === group.id;
           const hasActiveChild = group.items.some(
             (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
@@ -126,7 +154,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
           return (
             <li
               key={group.id}
-              className={`ism-nav-item ism-dropdown ${isOpen ? "is-open" : ""}`}
+              className={`ism-dropdown ism-nav-item ${isOpen ? "is-open" : ""}`}
               onMouseEnter={() => {
                 if (window.innerWidth >= 768) setOpenDropdown(group.id);
               }}
@@ -176,30 +204,17 @@ export default function Navbar({ user = null, onSignOut = null }) {
                   );
                 })}
 
-                {group.id === "account" && (
+                {group.id === "account" && role ? (
                   <li className="ism-dropdown-item ism-dropdown-divider">
-                    {onSignOut ? (
-                      <button
-                        type="button"
-                        className="ism-dropdown-link ism-signout-btn"
-                        onClick={() => {
-                          setOpenDropdown(null);
-                          setMobileMenuOpen(false);
-                          onSignOut();
-                        }}
-                      >
-                        Sign Out{user?.name ? ` (${user.name})` : ""}
-                      </button>
-                    ) : (
-                      <Link
-                        href="/api/auth/signout"
-                        className="ism-dropdown-link ism-signout-btn"
-                      >
-                        Sign Out
-                      </Link>
-                    )}
+                    <button
+                      type="button"
+                      className="ism-dropdown-link ism-signout-btn"
+                      onClick={handleSignOut}
+                    >
+                      Sign Out{userName ? ` (${userName})` : ""}
+                    </button>
                   </li>
-                )}
+                ) : null}
               </ul>
             </li>
           );
