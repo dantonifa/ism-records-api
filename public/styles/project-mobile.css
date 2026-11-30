@@ -37,84 +37,13 @@
         margin: 0;
         padding: 10px;
     }
-    body header #nav-container.is-open {
-        display: block; /* Change from 'none' to 'block' (or flex/grid) when the class is present */
-        /* Add any transition or positioning styles here */
+    /* Primary navigation is owned by components/Navbar.css (.ism-navbar). */
+    body header {
+        flex-wrap: wrap;
     }
-    /*do not show the nav by default*/
-    body header #menu {
-        display: block;
-        background-color: yellow;
-        width: 50px;
-        height: 50px;
-        border: none;
-        border-radius: 5px;
-        margin-left: auto;
-        margin-top: auto;
-        margin-bottom: auto;
-        cursor: pointer;
-    }
-    body header #menu::before{
-        display:block;
-        content:"☰";
-        font-size:30px;
-        color:black;
-        text-align:center;
-        margin-left: auto;
-        margin-top: auto;
-        margin-bottom: auto;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        width:100%;
-        height:100%;
-    }
-    body header #menu.open::before{
-        content:"✖";
-        font-size:30px;
-        color:black;
-        text-align:center;
-        margin-left: auto;
-        margin-top: auto;
-        margin-bottom: auto;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        width:100%;
-        height:100%;
-    }
-    body header #nav-container {
-        display:none;
-        padding: 1rem;
-        margin-left:auto;
-        margin-right:auto;
-    }
-    body header #nav-container ul{
-        background-color: aliceblue;
-        display:flex;
-        flex-direction: column;
-        justify-content: center;
-        list-style-type:flex;
-        margin-left:auto;
-        margin-right:auto;
-        font-size: 25px;
-        font-weight: bold;
-        line-height:2;
-    }
-    body header #nav-container ul li{
-        margin-bottom: 10px;
-    }
-    body header #nav-container ul li a{
-        text-decoration: none;
-        color:black;
-    }
-    body header #nav-container ul li a:hover{
-        background-color: rgba(255, 0, 140, 0.267);
-        color:purple;
-        cursor:pointer;
-    }
-    body header #nav-container a:hover {
-        background-color: rgba(59, 240, 23, 0.841);
+    body header .ism-navbar {
+        width: 100%;
+        order: 3;
     }
     body main{
         display:flex;

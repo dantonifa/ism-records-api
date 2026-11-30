@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "../../components/Navbar";
+import ContactForm from "../../components/ContactForm";
+import SiteFooter from "../../components/SiteFooter";
 
 export const metadata = {
   title: "Contact | Instituto Privado Salvador Moncada",
@@ -22,23 +24,16 @@ export default function RegisterPage() {
         <Navbar />
       </header>
       <main>
-        <section className="card-1">
-          <div id="card-1-text">
-            <h2>Contact and registration</h2>
-            <p>
-              For school contact requests, email the front office or visit the
-              campus in Barrio Rio de Piedras, San Pedro Sula.
-            </p>
-            <p>
-              Staff who need application access should{" "}
-              <Link href="/signup">request an account</Link>. Existing users can{" "}
-              <Link href="/login">sign in</Link>. Student academic profiles are
-              managed by authorized staff under{" "}
-              <Link href="/students">Students</Link>.
-            </p>
-          </div>
+        <section className="student-panel" style={{ margin: "1.5rem auto", maxWidth: "40rem" }}>
+          <ContactForm />
+          <p style={{ marginTop: "1.25rem" }}>
+            Staff who need application access should{" "}
+            <Link href="/signup">request an account</Link>. Existing users can{" "}
+            <Link href="/login">sign in</Link>.
+          </p>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

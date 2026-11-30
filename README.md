@@ -196,9 +196,9 @@ deployment URL and role-specific steps needed to access the demo.
 - Archiving a student or course does not automatically archive its enrollments.
 - Grade review requires MongoDB transaction support. The integration test
   requires an isolated local replica set and is skipped without one.
-- Some marketing assets still exist as legacy static HTML under `public/`;
-  navigation now uses Next.js routes such as `/discover`, `/register`, and
-  `/records`.
+- Shared static assets remain under `public/images`, `public/styles`, and
+  `public/openapi.json`. Marketing and records pages now use App Router routes
+  such as `/discover`, `/register`, `/records`, and `/thanks`.
 
 ## Project resources
 

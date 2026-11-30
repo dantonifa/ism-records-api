@@ -84,20 +84,14 @@ export default function Navbar({ user = null, onSignOut = null }) {
     };
   }, [openDropdown]);
 
-  const toggleDropdown = (id) => {
-    setOpenDropdown((prev) => (prev === id ? null : id));
-  };
-
   return (
     <nav
       ref={navRef}
-      id="nav-container"
       className="ism-navbar"
       aria-label="Primary Navigation"
     >
       <button
         type="button"
-        id="menu"
         className="ism-mobile-toggle"
         aria-expanded={mobileMenuOpen}
         aria-controls="ism-nav-list"
@@ -125,7 +119,9 @@ export default function Navbar({ user = null, onSignOut = null }) {
 
         {NAV_GROUPS.map((group) => {
           const isOpen = openDropdown === group.id;
-          const hasActiveChild = group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+          const hasActiveChild = group.items.some(
+            (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+          );
 
           return (
             <li
@@ -147,7 +143,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
                 aria-expanded={isOpen}
                 aria-haspopup="true"
                 aria-controls={`dropdown-${group.id}`}
-                onClick={() => toggleDropdown(group.id)}
+                onClick={() => setOpenDropdown((prev) => (prev === group.id ? null : group.id))}
               >
                 <span>{group.label}</span>
                 <span className="ism-chevron" aria-hidden="true">
@@ -161,7 +157,8 @@ export default function Navbar({ user = null, onSignOut = null }) {
                 hidden={!isOpen}
               >
                 {group.items.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const isActive =
+                    pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
                     <li key={item.href} className="ism-dropdown-item">
                       <Link
