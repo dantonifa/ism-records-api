@@ -93,21 +93,23 @@ export default function HomeNavigation() {
                   {group.label}
                 </button>
 
-                <ul hidden={!isExpanded}>
-                  {group.items.map((item) => (
-                    <li key={`${item.href}-${item.label}`}>
-                      {item.external ? (
-                        <a href={item.href} onClick={closeAll}>
-                          {item.label}
-                        </a>
-                      ) : (
-                        <Link href={item.href} onClick={closeAll}>
-                          {item.label}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                {isExpanded && (
+                  <ul className="dropdown-menu">
+                    {group.items.map((item) => (
+                      <li key={`${item.href}-${item.label}`}>
+                        {item.external ? (
+                          <a href={item.href} onClick={closeAll}>
+                            {item.label}
+                          </a>
+                        ) : (
+                          <Link href={item.href} onClick={closeAll}>
+                            {item.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             );
           })}
