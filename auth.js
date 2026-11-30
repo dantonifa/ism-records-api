@@ -1,10 +1,7 @@
-
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
-import { z } from "zod";
-
-import User from "./models/User.js";
-import { dbConnect } from "./lib/db.js";
+import NextAuth from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
+import bcrypt from 'bcryptjs';
+import { z } from 'zod';
 
 const credentialsSchema = z.object({
   email: z.string().trim().email(),
@@ -13,14 +10,14 @@ const credentialsSchema = z.object({
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
-    strategy: "jwt",
+    strategy: 'jwt',
   },
 
   providers: [
     Credentials({
       credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
       },
 
       async authorize(credentials) {
@@ -30,33 +27,40 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const email = parsed.data.email.toLowerCase();
-        const { password } = parsed.data;
+        const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+        const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
 
-        await dbConnect();
-
-        const user = await User.findOne({ email }).select("+password");
-
-        if (!user || !user.isActive) {
+        if (!adminEmail || !adminPasswordHash) {
           return null;
         }
 
-        const passwordMatches = await user.comparePassword(password);
+        const email = parsed.data.email.toLowerCase();
+        const { password } = parsed.data;
+
+        if (email !== adminEmail) {
+          return null;
+        }
+
+        const passwordMatches = await bcrypt.compare(
+          password,
+          adminPasswordHash
+        );
 
         if (!passwordMatches) {
           return null;
         }
 
         return {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          role: user.role,
+          id: 'admin',
+          name: process.env.ADMIN_NAME?.trim() || 'Admin',
+          email: adminEmail,
+          role: 'admin',
         };
       },
     }),
   ],
-    callbacks: {
+
+  callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
