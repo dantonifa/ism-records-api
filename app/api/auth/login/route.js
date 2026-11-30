@@ -1,32 +1,19 @@
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import { SignJWT } from 'jose';
 import { z } from 'zod';
-
-import User from '../../../../models/User.js';
-import { dbConnect } from '../../../../lib/db.js';
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(1),
 });
 
-function getSigningSecret() {
-  return (
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    'dev-only-secret-change-in-production'
-  );
-}
-
-function createSessionToken(payload) {
-  const secret = getSigningSecret();
-  const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto
-    .createHmac('sha256', secret)
-    .update(data)
-    .digest('base64url');
-  return `${data}.${sig}`;
+function getAuthSecret() {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!secret) {
+    throw new Error('Missing AUTH_SECRET or NEXTAUTH_SECRET');
+  }
+  return new TextEncoder().encode(secret);
 }
 
 export async function POST(request) {
@@ -36,7 +23,7 @@ export async function POST(request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Invalid email or password format.' },
+        { error: 'Please enter a valid email and password.' },
         { status: 400 }
       );
     }
@@ -44,51 +31,44 @@ export async function POST(request) {
     const email = parsed.data.email.toLowerCase();
     const { password } = parsed.data;
 
-    await dbConnect();
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
 
-    const user = await User.findOne({ email }).select('+password');
+    if (!adminEmail || !adminPasswordHash) {
+      return NextResponse.json(
+        { error: 'Server admin credentials are not configured.' },
+        { status: 500 }
+      );
+    }
 
-    if (!user || !user.password) {
+    if (email !== adminEmail) {
       return NextResponse.json(
         { error: 'Invalid credentials.' },
         { status: 401 }
       );
     }
 
-    if (!user.isActive) {
-      return NextResponse.json(
-        { error: 'Account is not active yet.' },
-        { status: 403 }
-      );
-    }
-
-    const isValid = await bcrypt.compare(password, user.password);
-    if (!isValid) {
+    const passwordMatches = await bcrypt.compare(password, adminPasswordHash);
+    if (!passwordMatches) {
       return NextResponse.json(
         { error: 'Invalid credentials.' },
         { status: 401 }
       );
     }
 
-    const token = createSessionToken({
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
-    });
+    const token = await new SignJWT({
+      sub: 'admin',
+      email: adminEmail,
+      name: 'Admin',
+      role: 'admin',
+    })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setExpirationTime('7d')
+      .sign(getAuthSecret());
 
-    const response = NextResponse.json({
-      ok: true,
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
-
-    response.cookies.set('ism_session', token, {
+    const response = NextResponse.json({ ok: true, role: 'admin' });
+    response.cookies.set('session_token', token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
@@ -97,11 +77,8 @@ export async function POST(request) {
     });
 
     return response;
-  } catch (err) {
-    console.error('Login route error:', err);
-    return NextResponse.json(
-      { error: err?.message || 'Server error during sign in.' },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('Login route error:', error);
+    return NextResponse.json({ error: 'Unable to sign in.' }, { status: 500 });
   }
 }
