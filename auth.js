@@ -1,8 +1,6 @@
-
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
-
 import User from "./models/User.js";
 import { dbConnect } from "./lib/db.js";
 
@@ -31,32 +29,42 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const email = parsed.data.email.toLowerCase();
-        const { password } = parsed.data;
+        const password = parsed.data.password;
 
-        await dbConnect();
+        try {
+          await dbConnect();
 
-        const user = await User.findOne({ email }).select("+password");
+          const user = await User.findOne({ email }).select("+password");
 
-        if (!user || !user.isActive) {
+          if (!user) {
+            return null;
+          }
+
+          const passwordMatches = await user.comparePassword(password);
+
+          if (
+            !passwordMatches ||
+            user.accountStatus !== "approved" ||
+            user.isActive !== true
+          ) {
+            return null;
+          }
+
+          return {
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            role: user.role,
+          };
+        } catch (error) {
+          console.error("Authentication error:", error);
           return null;
         }
-
-        const passwordMatches = await user.comparePassword(password);
-
-        if (!passwordMatches) {
-          return null;
-        }
-
-        return {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        };
       },
     }),
   ],
-    callbacks: {
+
+  callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

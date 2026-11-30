@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
         <>
@@ -13,10 +15,11 @@ export default function HomePage() {
         <button type="button" id="menu" title="Menu"></button>
         <nav id="nav-container">
             <ul>
-            <li><a href="./webpage-project.html">HOME</a></li>
-            <li><a href="./discover.html">DISCOVER</a></li>
-            <li><a href="./register.html">REGISTER</a></li>
-            <li><a href="records.html">RECORDS</a></li>
+                <li><Link href="/">HOME</Link></li>
+                <li><Link href="./discover.html">DISCOVER</Link></li>
+                <li><Link href="./register.html">REGISTER</Link></li>
+                <li><Link href="/login">SIGN IN</Link></li>
+                <li><Link href="/records">RECORDS</Link></li>
             </ul>
         </nav>
     </header>

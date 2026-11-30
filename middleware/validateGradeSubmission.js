@@ -2,14 +2,13 @@
 const GradeSubmission = require("../models/GradeSubmission");
 
 const submissionFields = new Set([
-  "teacherId",
   "subjectId",
   "courseSection",
   "term",
   "grades",
 ]);
 
-const gradeFields = new Set(["studentId", "score"]);
+const gradeFields = new Set(["studentId", "score", "comments"]);
 
 function validateGradeSubmission(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -41,19 +40,25 @@ function validateGradeSubmission(body) {
       return { error: `Unexpected grade field: ${unexpectedGradeField}` };
     }
 
-    if (typeof grade.score !== "number" || !Number.isFinite(grade.score)) {
-      return { error: "Each grade score must be a valid number" };
+    if (
+      typeof grade.score !== "number" ||
+      !Number.isFinite(grade.score) ||
+      grade.score < 0 ||
+      grade.score > 100
+    ) {
+      return { error: "Each grade score must be between 0 and 100" };
+    }
+
+    if (
+      typeof grade.studentId !== "string" ||
+      !grade.studentId.trim()
+    ) {
+      return { error: "Each grade must have a valid student ID" };
     }
   }
 
-  const submission = new GradeSubmission(body);
-  const validationError = submission.validateSync();
-
-  if (validationError) {
-    return { error: validationError.message };
-  }
-
-  return { submission };
+  // teacherId is deliberately not accepted from the client.
+  return { submission: body };
 }
 
 module.exports = validateGradeSubmission;

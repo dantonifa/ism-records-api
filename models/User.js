@@ -1,5 +1,4 @@
-﻿
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
@@ -11,6 +10,7 @@ const userSchema = new mongoose.Schema(
       minlength: 2,
       maxlength: 100,
     },
+
     email: {
       type: String,
       required: true,
@@ -19,26 +19,65 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: 254,
     },
+
     password: {
       type: String,
       required: true,
       select: false,
       minlength: 8,
     },
+
     role: {
       type: String,
-      enum: ["admin", "teacher", "staff"],
+      enum: ["admin", "teacher", "staff", "student"],
       default: "staff",
       required: true,
     },
+
+    studentId: {
+      type: String,
+      trim: true,
+      default: null,
+      required: function () {
+        return this.role === "student";
+      },
+    },
+
+    accountStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected", "suspended"],
+      default: "pending",
+      required: true,
+    },
+
     isActive: {
       type: Boolean,
-      default: true,
+      default: false,
       required: true,
+    },
+
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    approvedAt: {
+      type: Date,
+      default: null,
     },
   },
   {
     timestamps: true,
+  },
+);
+
+// Prevent two student accounts from being linked to the same student ID.
+userSchema.index(
+  { studentId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { studentId: { $type: "string" } },
   },
 );
 

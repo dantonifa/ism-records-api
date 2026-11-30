@@ -64,17 +64,19 @@ export async function POST(request) {
       name,
       email,
       password,
+      accountStatus: "pending",
+      isActive: false,
     });
 
     return Response.json(
       {
         success: true,
-        message: "Account created successfully",
+        message: "Registration received. Your account awaits administrator approval.",
         user: {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
-          role: user.role,
+          accountStatus: user.accountStatus,
         },
       },
       { status: 201 },
@@ -93,10 +95,7 @@ export async function POST(request) {
     }
 
     return Response.json(
-      {
-        success: false,
-        error: "Unable to create account",
-      },
+      { success: false, error: "Unable to create account" },
       { status: 500 },
     );
   }
