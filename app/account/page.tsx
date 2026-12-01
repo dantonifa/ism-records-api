@@ -20,27 +20,31 @@ interface Status {
 
 export default function AccountPage() {
   const [account, setAccount] = useState<Account | null>(null);
+  const [name, setName] = useState("");
   const [loadError, setLoadError] = useState("");
   const [profileStatus, setProfileStatus] = useState<Status>({});
   const [passwordStatus, setPasswordStatus] = useState<Status>({});
 
   useEffect(() => {
     apiRequest<Account>("/api/account", {}, "Unable to load your account.")
-      .then((result) => setAccount(result.data))
+      .then((result) => {
+        setAccount(result.data);
+        setName(result.data.name);
+      })
       .catch((error: Error) => setLoadError(error.message));
   }, []);
 
   async function updateName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setProfileStatus({});
-    const form = new FormData(event.currentTarget);
     try {
       const result = await apiRequest<Account>(
         "/api/account",
-        { method: "PATCH", body: JSON.stringify({ name: form.get("name") }) },
+        { method: "PATCH", body: JSON.stringify({ name }) },
         "Unable to update your name.",
       );
       setAccount(result.data);
+      setName(result.data.name);
       setProfileStatus({ success: result.message });
     } catch (error) {
       setProfileStatus({ error: (error as Error).message });
@@ -106,7 +110,11 @@ export default function AccountPage() {
                 <input
                   id="account-name"
                   name="name"
-                  defaultValue={account.name}
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setProfileStatus({});
+                  }}
                   required
                   minLength={2}
                   maxLength={100}
@@ -121,7 +129,7 @@ export default function AccountPage() {
 
           <section className="student-panel" aria-labelledby="password-heading">
             <h2 id="password-heading">Change password</h2>
-            <form className="student-form" onSubmit={changePassword}>
+            <form className="student-form" onSubmit={changePassword} onChange={() => setPasswordStatus({})}>
               <FormField id="current-password" label="Current password">
                 <input
                   id="current-password"
