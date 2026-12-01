@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { SignJWT } from 'jose';
@@ -17,6 +18,14 @@ function getAuthSecret() {
     process.env.NEXTAUTH_SECRET ||
     'dev-fallback-secret-change-in-prod';
   return new TextEncoder().encode(secret);
+}
+
+function safeEqual(a, b) {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(String(a), 'utf8');
+  const bufB = Buffer.from(String(b), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 export async function POST(request) {
@@ -39,7 +48,7 @@ export async function POST(request) {
     await dbConnect();
     const dbUser = await User.findOne({ email }).select('+password');
 
-    if (dbUser) {
+    if (dbUser && dbUser.password) {
       const matches =
         typeof dbUser.comparePassword === 'function'
           ? await dbUser.comparePassword(password)
@@ -58,13 +67,21 @@ export async function POST(request) {
     if (!authenticatedUser) {
       const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
       const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+      const adminPlainPassword = process.env.ADMIN_PASSWORD;
 
-      if (
-        adminEmail &&
+      const emailMatches = Boolean(adminEmail && email === adminEmail);
+      const hashMatches = Boolean(
+        emailMatches &&
         adminPasswordHash &&
-        email === adminEmail &&
         (await bcrypt.compare(password, adminPasswordHash))
-      ) {
+      );
+      const plainMatches = Boolean(
+        emailMatches &&
+        adminPlainPassword &&
+        safeEqual(password, adminPlainPassword)
+      );
+
+      if (hashMatches || plainMatches) {
         authenticatedUser = {
           id: 'admin',
           email: adminEmail,
