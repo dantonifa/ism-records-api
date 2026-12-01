@@ -28,6 +28,7 @@ const courseSchema = new mongoose.Schema(
       default: "active",
       required: true,
     },
+    gradeReviewVersion: { type: Number, default: 0, select: false },
   },
   { timestamps: true, versionKey: false },
 );

@@ -38,7 +38,11 @@ const NAV_GROUPS = [
     label: "ACCOUNT",
     items: [
       { label: "Admin", href: "/admin" },
+<<<<<<< HEAD
       { label: "Sign In", href: "/login" },
+=======
+      { label: "Sign In", href: "/api/auth/signin", externalStatic: true },
+>>>>>>> origin/main
     ],
   },
 ];
@@ -50,11 +54,19 @@ export default function Navbar({ user = null, onSignOut = null }) {
   const navRef = useRef(null);
   const triggerRefs = useRef({});
 
+<<<<<<< HEAD
+=======
+  // Close menus whenever the route changes
+>>>>>>> origin/main
   useEffect(() => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
   }, [pathname]);
 
+<<<<<<< HEAD
+=======
+  // Close on outside click or Escape key
+>>>>>>> origin/main
   useEffect(() => {
     function handleClickOutside(event) {
       if (navRef.current && !navRef.current.contains(event.target)) {
@@ -111,6 +123,10 @@ export default function Navbar({ user = null, onSignOut = null }) {
         id="ism-nav-list"
         className={`ism-nav-list ${mobileMenuOpen ? "is-open" : ""}`}
       >
+<<<<<<< HEAD
+=======
+        {/* Direct Home Link */}
+>>>>>>> origin/main
         <li className="ism-nav-item">
           <Link
             href="/"
@@ -121,6 +137,10 @@ export default function Navbar({ user = null, onSignOut = null }) {
           </Link>
         </li>
 
+<<<<<<< HEAD
+=======
+        {/* Grouped Dropdown Folders */}
+>>>>>>> origin/main
         {NAV_GROUPS.map((group) => {
           const isOpen = openDropdown === group.id;
           const hasActiveChild = group.items.some((item) => pathname === item.href);
@@ -190,6 +210,10 @@ export default function Navbar({ user = null, onSignOut = null }) {
                   );
                 })}
 
+<<<<<<< HEAD
+=======
+                {/* Sign Out action inside Account folder */}
+>>>>>>> origin/main
                 {group.id === "account" && (
                   <li className="ism-dropdown-item ism-dropdown-divider">
                     {onSignOut ? (
