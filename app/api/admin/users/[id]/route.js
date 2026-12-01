@@ -23,6 +23,15 @@ export async function PATCH(request, { params }) {
   if (response) return response;
 
   const { id } = await params;
+  if (user.id === id) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Administrators cannot approve or reject their own accounts.",
+      },
+      { status: 403 },
+    );
+  }
 
   if (!mongoose.isValidObjectId(id)) {
     return NextResponse.json(

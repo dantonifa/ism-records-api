@@ -1,4 +1,3 @@
-
 import validateGradeSubmission from "../../../../middleware/validateGradeSubmission.js";
 import gradeSubmissionController from "../../../../controllers/gradeSubmissionController.js";
 import Teacher from "../../../../models/teacher.js";

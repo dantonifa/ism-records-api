@@ -52,10 +52,7 @@ export async function POST(request) {
 
     if (existingUser) {
       return Response.json(
-        {
-          success: false,
-          error: "An account with this email already exists",
-        },
+        { success: false, error: "An account with this email already exists" },
         { status: 409 },
       );
     }
@@ -71,7 +68,8 @@ export async function POST(request) {
     return Response.json(
       {
         success: true,
-        message: "Registration received. Your account awaits administrator approval.",
+        message:
+          "Registration received. Your account awaits administrator approval.",
         user: {
           id: user._id.toString(),
           name: user.name,
@@ -86,10 +84,7 @@ export async function POST(request) {
 
     if (error?.code === 11000) {
       return Response.json(
-        {
-          success: false,
-          error: "An account with this email already exists",
-        },
+        { success: false, error: "An account with this email already exists" },
         { status: 409 },
       );
     }
