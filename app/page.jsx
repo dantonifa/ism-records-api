@@ -2,6 +2,8 @@ import Image from "next/image";
 import Navbar from "../components/Navbar";
 
 export default function HomePage() {
+  const currentYear = new Date().getFullYear();
+
   return (
     <>
       <header>
@@ -65,7 +67,6 @@ export default function HomePage() {
             </p>
           </div>
           <div id="map">
-            {/* Add a map showing the location of the school */}
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3844.694031726763!2d-88.04572710000002!3d15.500881500000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f665b7a2c918901%3A0x6936e1b7cc71c24!2s%22Our%20Legacy%22%20School!5e0!3m2!1ses!2shn!4v1765008756785!5m2!1ses!2shn"
               width="600"
@@ -80,8 +81,8 @@ export default function HomePage() {
         <div id="flag-container">
           <div id="text">
             <p>
-              &copy;<span id="currentyear"></span> | David Antonio Fajardo Ponce
-              | Honduras
+              &copy;<span id="currentyear">{currentYear}</span> | David Antonio
+              Fajardo Ponce | Honduras
             </p>
           </div>
           <div id="flag">
@@ -94,7 +95,6 @@ export default function HomePage() {
           </div>
         </div>
         <div id="social_media">
-          {/* Facebook link */}
           <a
             href="https://www.facebook.com"
             target="_blank"
@@ -104,11 +104,10 @@ export default function HomePage() {
             <Image
               src="/images/facebook_icon.svg"
               alt="Facebook"
-              width={50}
-              height={50}
+              width={32}
+              height={32}
             />
           </a>
-          {/* YouTube link */}
           <a
             href="https://www.youtube.com/watch?v=eYJzbcT9A8A"
             target="_blank"
@@ -118,11 +117,10 @@ export default function HomePage() {
             <Image
               src="/images/youtube_icon.svg"
               alt="YouTube"
-              width={50}
-              height={50}
+              width={32}
+              height={32}
             />
           </a>
-          {/* LinkedIn link */}
           <a
             href="https://www.linkedin.com"
             target="_blank"
@@ -132,24 +130,10 @@ export default function HomePage() {
             <Image
               src="/images/Linkedin_icon.svg"
               alt="David Fajardo LinkedIn"
-              width={50}
-              height={50}
+              width={32}
+              height={32}
             />
           </a>
-        </div>
-        <div id="update">
-          {/* Last modified date */}
-          <div className="last_modified">
-            <p>
-              Last Modified: <span id="lastModified"></span>
-            </p>
-          </div>
-          {/* Number of registered users */}
-          <div className="review_count">
-            <p>
-              Number of registered users: <span id="review-count">0</span>
-            </p>
-          </div>
         </div>
       </footer>
     </>
