@@ -99,6 +99,26 @@ assignments. Normalize course codes, resolve duplicate records manually, and
 review unmatched assignments or archived and ambiguous records before creating
 the academic-record unique index. Do not merge or discard records automatically.
 
+## Lighthouse and contrast audits
+
+Mobile Lighthouse audits of the deployed site (headless Chrome, incognito,
+December 1, 2026):
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- |
+| Home | 98 | 100 | 96 | 100 |
+| Login | 99 | 100 | 100 | 100 |
+
+Accessibility and SEO are the strongest categories at 100 on every audited
+page; Best Practices is the weakest at 96 on the home page, where one promo
+image is served at a lower resolution than its displayed size.
+
+A CSS Overview-style contrast audit (axe-core 4.14.1, WCAG AA `color-contrast`
+and AAA `color-contrast-enhanced`) found **zero contrast errors** on the home,
+login, signup, and discover pages at both 390px mobile and 1280px desktop
+widths. Pages behind sign-in were not audited; they share the same palette and
+components.
+
 ## Known issues and opportunities
 
 - TypeScript coverage is partial; some pages, components, and APIs use JavaScript.
