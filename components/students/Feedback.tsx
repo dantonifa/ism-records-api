@@ -2,8 +2,14 @@ interface MessageProps {
   message?: string;
 }
 
-export function LoadingState({ message = "Loading students..." }: MessageProps) {
-  return <p className="student-loading" role="status">{message}</p>;
+export function LoadingState({
+  message = 'Loading students...',
+}: MessageProps) {
+  return (
+    <p className="student-loading" role="status">
+      {message}
+    </p>
+  );
 }
 
 export function EmptyState({ message }: MessageProps) {

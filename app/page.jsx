@@ -1,8 +1,17 @@
-import Image from "next/image";
-import Navbar from "../components/Navbar";
+import Image from 'next/image';
+import Navbar from '../components/Navbar';
+import { getRegisteredUserCount } from '../lib/userCount';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
   const currentYear = new Date().getFullYear();
+  let userCount;
+  try {
+    userCount = await getRegisteredUserCount();
+  } catch (error) {
+    console.error('Unable to count registered users:', error.name);
+  }
 
   return (
     <>
@@ -12,7 +21,7 @@ export default function HomePage() {
           alt="Instituto Privado Salvador Moncada Logo"
           width={61}
           height={70}
-          style={{ height: "70px", width: "auto", objectFit: "contain" }}
+          style={{ height: '70px', width: 'auto', objectFit: 'contain' }}
         />
         <h1>INSTITUTO PRIVADO SALVADOR MONCADA</h1>
         <Navbar />
@@ -134,6 +143,14 @@ export default function HomePage() {
               height={32}
             />
           </a>
+        </div>
+        <div id="update">
+          <div className="review_count">
+            <p>
+              Number of registered users:{' '}
+              <span>{userCount ?? 'Unavailable'}</span>
+            </p>
+          </div>
         </div>
       </footer>
     </>

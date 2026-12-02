@@ -167,6 +167,7 @@
 }
 
 .field input,
+.field select,
 .field textarea {
   box-sizing: border-box;
   width: 100%;
@@ -184,6 +185,7 @@
 }
 
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   border-color: #12786f;
   outline: 3px solid rgba(18, 120, 111, 0.18);

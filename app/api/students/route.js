@@ -1,44 +1,47 @@
-import { NextResponse } from "next/server";
-import { dbConnect } from "../../../lib/db";
-import { authorize, assignedStudentFilter } from "../../../lib/authorization.js";
-import Student from "../../../models/Student";
+import { NextResponse } from 'next/server';
+import { dbConnect } from '../../../lib/db';
+import {
+  authorize,
+  assignedStudentFilter,
+} from '../../../lib/authorization.js';
+import Student from '../../../models/Student';
 import {
   clientSafeValidationError,
   validateStudent,
-} from "../../../middleware/validateStudent";
+} from '../../../middleware/validateStudent';
 
 function buildStudentQuery(searchParams) {
   const query = {};
-  const status = (searchParams.get("status") || "active").trim().toLowerCase();
-  const studentId = (searchParams.get("studentId") || "").trim();
-  const name = (searchParams.get("name") || "").trim();
-  const q = (searchParams.get("q") || "").trim();
+  const status = (searchParams.get('status') || 'active').trim().toLowerCase();
+  const studentId = (searchParams.get('studentId') || '').trim();
+  const name = (searchParams.get('name') || '').trim();
+  const q = (searchParams.get('q') || '').trim();
 
-  if (status !== "all") {
-    if (status !== "active" && status !== "archived") {
-      return { error: "Status filter must be active, archived, or all." };
+  if (status !== 'all') {
+    if (status !== 'active' && status !== 'archived') {
+      return { error: 'Status filter must be active, archived, or all.' };
     }
     query.status = status;
   }
 
   if (studentId) {
     query.studentId = new RegExp(
-      `^${studentId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`,
-      "i",
+      `^${studentId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+      'i'
     );
   }
 
   if (name) {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     query.$or = [
-      { firstName: new RegExp(escaped, "i") },
-      { lastName: new RegExp(escaped, "i") },
+      { firstName: new RegExp(escaped, 'i') },
+      { lastName: new RegExp(escaped, 'i') },
     ];
   }
 
   if (q) {
-    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const pattern = new RegExp(escaped, "i");
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(escaped, 'i');
     query.$or = [
       { studentId: pattern },
       { firstName: pattern },
@@ -51,7 +54,7 @@ function buildStudentQuery(searchParams) {
 }
 
 export async function GET(request) {
-  const auth = await authorize(["admin", "staff", "teacher"]);
+  const auth = await authorize(['admin', 'staff', 'teacher']);
   if (auth.response) {
     return auth.response;
   }
@@ -63,11 +66,11 @@ export async function GET(request) {
     if (built.error) {
       return NextResponse.json(
         { success: false, message: built.error },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    if (auth.user.role === "teacher") {
+    if (auth.user.role === 'teacher') {
       built.query.$and = [await assignedStudentFilter(auth.user)];
     }
     const students = await Student.find(built.query).sort({
@@ -80,22 +83,22 @@ export async function GET(request) {
         success: true,
         count: students.length,
         data: students,
-        canManage: auth.user.role === "admin",
-        canCreate: auth.user.role === "admin" || auth.user.role === "staff",
+        canManage: auth.user.role === 'admin',
+        canCreate: auth.user.role === 'admin' || auth.user.role === 'staff',
       },
-      { status: 200 },
+      { status: 200 }
     );
   } catch (error) {
-    console.error("Error listing students:", error);
+    console.error('Error listing students:', error);
     return NextResponse.json(
-      { success: false, message: "Unable to list students." },
-      { status: 500 },
+      { success: false, message: 'Unable to list students.' },
+      { status: 500 }
     );
   }
 }
 
 export async function POST(request) {
-  const auth = await authorize(["admin", "staff"]);
+  const auth = await authorize(['admin', 'staff']);
   if (auth.response) {
     return auth.response;
   }
@@ -107,7 +110,7 @@ export async function POST(request) {
     if (validated.error) {
       return NextResponse.json(
         { success: false, message: validated.error },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -116,20 +119,20 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: true,
-        message: "Student profile created successfully.",
+        message: 'Student profile created successfully.',
         data: student,
       },
-      { status: 201 },
+      { status: 201 }
     );
   } catch (error) {
-    console.error("Error creating student:", error);
+    console.error('Error creating student:', error);
     const status = error.code === 11000 ? 400 : 500;
     return NextResponse.json(
       {
         success: false,
         message: clientSafeValidationError(error),
       },
-      { status },
+      { status }
     );
   }
 }

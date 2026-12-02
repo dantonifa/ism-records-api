@@ -1,0 +1,68 @@
+.page .panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: #fff;
+  border: 1px solid #d6e5e6;
+}
+
+.page .header p {
+  color: #52717a;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.form {
+  margin-bottom: 2rem;
+}
+
+.formGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field select {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.85rem;
+  background-color: #fff;
+  color: #173342;
+  text-overflow: ellipsis;
+}
+
+.field select:focus-visible {
+  outline: 2px solid #125568;
+  outline-offset: 2px;
+}
+
+.page .tableTitle {
+  display: block;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  color: #173342;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.tableWrap td {
+  overflow-wrap: anywhere;
+}
+
+.tableWrap .actions {
+  margin: 0;
+}
+
+@media (min-width: 720px) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
