@@ -1,44 +1,46 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import "./Navbar.css";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import SignOutButton from './SignOutButton';
+import './Navbar.css';
 
 const NAV_GROUPS = [
   {
-    id: "school",
-    label: "SCHOOL",
+    id: 'school',
+    label: 'SCHOOL',
     items: [
-      { label: "Discover", href: "/discover" },
-      { label: "Register", href: "/register" },
-      { label: "Request Account", href: "/signup" },
+      { label: 'Discover', href: '/discover' },
+      { label: 'Register', href: '/register' },
+      { label: 'Request Account', href: '/signup' },
     ],
   },
   {
-    id: "academics",
-    label: "ACADEMICS",
+    id: 'academics',
+    label: 'ACADEMICS',
     items: [
-      { label: "Students", href: "/students" },
-      { label: "Courses", href: "/courses" },
-      { label: "Enrollments", href: "/enrollments" },
+      { label: 'Students', href: '/students' },
+      { label: 'Courses', href: '/courses' },
+      { label: 'Enrollments', href: '/enrollments' },
     ],
   },
   {
-    id: "grades-records",
-    label: "GRADES & RECORDS",
+    id: 'grades-records',
+    label: 'GRADES & RECORDS',
     items: [
-      { label: "Records", href: "/records" },
-      { label: "Grades", href: "/grades/entry" },
-      { label: "Review Grades", href: "/grades/review" },
+      { label: 'Records', href: '/records' },
+      { label: 'Grades', href: '/grades/entry' },
+      { label: 'Review Grades', href: '/grades/review' },
     ],
   },
   {
-    id: "account",
-    label: "ACCOUNT",
+    id: 'account',
+    label: 'ACCOUNT',
     items: [
-      { label: "Admin", href: "/admin" },
-      { label: "Sign In", href: "/api/auth/signin", externalStatic: true },
+      { label: 'Admin', href: '/admin' },
+      { label: 'Account', href: '/account' },
+      { label: 'Sign In', href: '/login' },
     ],
   },
 ];
@@ -65,17 +67,17 @@ export default function Navbar() {
     }
 
     function handleKeyDown(event) {
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         setOpenGroupId(null);
         setMobileMenuOpen(false);
       }
     }
 
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
@@ -95,28 +97,32 @@ export default function Navbar() {
         className="ism-mobile-toggle"
         aria-expanded={mobileMenuOpen}
         aria-controls="ism-primary-nav-list"
-        aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-label={
+          mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+        }
         onClick={() => setMobileMenuOpen((prev) => !prev)}
       >
-        {mobileMenuOpen ? "✕" : "☰"}
+        {mobileMenuOpen ? '✕' : '☰'}
       </button>
 
       <ul
         id="ism-primary-nav-list"
-        className={`ism-nav-list${mobileMenuOpen ? " is-open" : ""}`}
+        className={`ism-nav-list${mobileMenuOpen ? ' is-open' : ''}`}
       >
         {NAV_GROUPS.map((group) => {
           const isOpen = openGroupId === group.id;
-          const hasActiveChild = group.items.some((item) => item.href === pathname);
+          const hasActiveChild = group.items.some(
+            (item) => item.href === pathname
+          );
 
           return (
             <li
               key={group.id}
-              className={`ism-nav-item ism-dropdown${isOpen ? " is-open" : ""}`}
+              className={`ism-nav-item ism-dropdown${isOpen ? ' is-open' : ''}`}
             >
               <button
                 type="button"
-                className={`ism-dropdown-trigger${hasActiveChild ? " is-active" : ""}`}
+                className={`ism-dropdown-trigger${hasActiveChild ? ' is-active' : ''}`}
                 aria-expanded={isOpen}
                 onClick={() => handleToggleGroup(group.id)}
               >
@@ -130,8 +136,8 @@ export default function Navbar() {
                 {group.items.map((item) => {
                   const isActive = pathname === item.href;
                   const linkClass = isActive
-                    ? "ism-dropdown-link is-active"
-                    : "ism-dropdown-link";
+                    ? 'ism-dropdown-link is-active'
+                    : 'ism-dropdown-link';
 
                   if (item.externalStatic) {
                     return (
@@ -152,7 +158,7 @@ export default function Navbar() {
                       <Link
                         href={item.href}
                         className={linkClass}
-                        aria-current={isActive ? "page" : undefined}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={handleCloseAll}
                       >
                         {item.label}
@@ -160,6 +166,11 @@ export default function Navbar() {
                     </li>
                   );
                 })}
+                {group.id === 'account' && (
+                  <li className="ism-dropdown-item">
+                    <SignOutButton className="ism-dropdown-link ism-signout-btn" />
+                  </li>
+                )}
               </ul>
             </li>
           );
