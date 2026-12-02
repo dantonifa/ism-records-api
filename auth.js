@@ -88,7 +88,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               role: 'admin',
             };
           }
-
+          console.log('AUTH DEBUG:', {
+            hasAdminEmail: Boolean(adminEmail),
+            emailMatches,
+            hasPlainPass: Boolean(adminPlainPassword),
+            plainMatches,
+            hasHash: Boolean(adminPasswordHash),
+            hashLength: adminPasswordHash?.length ?? 0,
+            hashMatches,
+            dbUserFound: Boolean(dbUser),
+          });
           return null;
         } catch (error) {
           console.error('Auth authorize error:', error);
