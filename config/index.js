@@ -1,5 +1,5 @@
 // This acts as a central hub for configs (DB, secrets, etc.):
-require("dotenv").config();
+require('dotenv').config();
 
 module.exports = {
   port: process.env.PORT || 3000,

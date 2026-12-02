@@ -1,5 +1,5 @@
 // Import your Mongoose model using your exact file naming and directory structure
-const Record = require("../models/record");
+const Record = require('../models/record');
 
 // GET /records - Retrieve all student records from the database
 const getAllRecords = async (req, res) => {
@@ -9,7 +9,7 @@ const getAllRecords = async (req, res) => {
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error retrieving records", error: err.message });
+      .json({ message: 'Error retrieving records', error: err.message });
   }
 };
 
@@ -18,12 +18,12 @@ const getRecordById = async (req, res) => {
   try {
     const student = await Record.findOne({ studentId: req.params.id });
     if (!student)
-      return res.status(404).json({ message: "Student record not found" });
+      return res.status(404).json({ message: 'Student record not found' });
     res.status(200).json(student);
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error finding record", error: err.message });
+      .json({ message: 'Error finding record', error: err.message });
   }
 };
 
@@ -34,11 +34,11 @@ const createRecord = async (req, res) => {
     await newRecord.save();
     res
       .status(201)
-      .json({ message: "Record created successfully", data: newRecord });
+      .json({ message: 'Record created successfully', data: newRecord });
   } catch (err) {
     res
       .status(400)
-      .json({ message: "Error creating record", error: err.message });
+      .json({ message: 'Error creating record', error: err.message });
   }
 };
 
@@ -48,17 +48,17 @@ const updateRecord = async (req, res) => {
     const updatedStudent = await Record.findOneAndUpdate(
       { studentId: req.params.id },
       req.body,
-      { new: true, runValidators: true }, // Returns the newly modified document and applies Schema validation rules
+      { new: true, runValidators: true } // Returns the newly modified document and applies Schema validation rules
     );
     if (!updatedStudent)
-      return res.status(404).json({ message: "Student record not found" });
+      return res.status(404).json({ message: 'Student record not found' });
     res
       .status(200)
-      .json({ message: "Record updated successfully", data: updatedStudent });
+      .json({ message: 'Record updated successfully', data: updatedStudent });
   } catch (err) {
     res
       .status(400)
-      .json({ message: "Error updating record", error: err.message });
+      .json({ message: 'Error updating record', error: err.message });
   }
 };
 
@@ -69,14 +69,14 @@ const deleteRecord = async (req, res) => {
       studentId: req.params.id,
     });
     if (!deletedStudent)
-      return res.status(404).json({ message: "Student record not found" });
+      return res.status(404).json({ message: 'Student record not found' });
     res
       .status(200)
-      .json({ message: "Record deleted successfully from the database" });
+      .json({ message: 'Record deleted successfully from the database' });
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error deleting record", error: err.message });
+      .json({ message: 'Error deleting record', error: err.message });
   }
 };
 

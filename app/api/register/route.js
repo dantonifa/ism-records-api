@@ -1,6 +1,6 @@
-import { z } from "zod";
-import User from "../../../models/User.js";
-import { dbConnect } from "../../../lib/db.js";
+import { z } from 'zod';
+import User from '../../../models/User.js';
+import { dbConnect } from '../../../lib/db.js';
 
 const registrationSchema = z
   .object({
@@ -17,8 +17,8 @@ export async function POST(request) {
     body = await request.json();
   } catch {
     return Response.json(
-      { success: false, error: "Invalid JSON request body" },
-      { status: 400 },
+      { success: false, error: 'Invalid JSON request body' },
+      { status: 400 }
     );
   }
 
@@ -28,20 +28,20 @@ export async function POST(request) {
     return Response.json(
       {
         success: false,
-        error: "Invalid registration details",
+        error: 'Invalid registration details',
         details: parsed.error.flatten().fieldErrors,
       },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   const { name, password } = parsed.data;
   const email = parsed.data.email.toLowerCase();
 
-  if (Buffer.byteLength(password, "utf8") > 72) {
+  if (Buffer.byteLength(password, 'utf8') > 72) {
     return Response.json(
-      { success: false, error: "Password is too long" },
-      { status: 400 },
+      { success: false, error: 'Password is too long' },
+      { status: 400 }
     );
   }
 
@@ -54,9 +54,9 @@ export async function POST(request) {
       return Response.json(
         {
           success: false,
-          error: "An account with this email already exists",
+          error: 'An account with this email already exists',
         },
-        { status: 409 },
+        { status: 409 }
       );
     }
 
@@ -70,7 +70,8 @@ export async function POST(request) {
     return Response.json(
       {
         success: true,
-        message: "Account created. An administrator must approve it before sign-in.",
+        message:
+          'Account created. An administrator must approve it before sign-in.',
         user: {
           id: user._id.toString(),
           name: user.name,
@@ -78,27 +79,27 @@ export async function POST(request) {
           role: user.role,
         },
       },
-      { status: 201 },
+      { status: 201 }
     );
   } catch (error) {
-    console.error("Registration error:", error);
+    console.error('Registration error:', error);
 
     if (error?.code === 11000) {
       return Response.json(
         {
           success: false,
-          error: "An account with this email already exists",
+          error: 'An account with this email already exists',
         },
-        { status: 409 },
+        { status: 409 }
       );
     }
 
     return Response.json(
       {
         success: false,
-        error: "Unable to create account",
+        error: 'Unable to create account',
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

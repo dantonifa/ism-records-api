@@ -1,6 +1,6 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const recordsController = require("../controllers/recordsController");
+const recordsController = require('../controllers/recordsController');
 
 // CRUD Endpoints
 /**
@@ -50,7 +50,7 @@ const recordsController = require("../controllers/recordsController");
  *       200:
  *         description: Successfully fetched a JSON array containing all matching student documents.
  */
-router.get("/", recordsController.getAllRecords);
+router.get('/', recordsController.getAllRecords);
 
 /**
  * @swagger
@@ -70,7 +70,7 @@ router.get("/", recordsController.getAllRecords);
  *       404:
  *         description: No student matching that parameter found.
  */
-router.get("/:id", recordsController.getRecordById);
+router.get('/:id', recordsController.getRecordById);
 
 /**
  * @swagger
@@ -87,7 +87,7 @@ router.get("/:id", recordsController.getRecordById);
  *       201:
  *         description: Academic record profile stored successfully.
  */
-router.post("/", recordsController.createRecord);
+router.post('/', recordsController.createRecord);
 
 /**
  * @swagger
@@ -111,7 +111,7 @@ router.post("/", recordsController.createRecord);
  *       200:
  *         description: Target academic profile data modified successfully.
  */
-router.put("/:id", recordsController.updateRecord);
+router.put('/:id', recordsController.updateRecord);
 
 /**
  * @swagger
@@ -129,6 +129,6 @@ router.put("/:id", recordsController.updateRecord);
  *       200:
  *         description: Targeted student record completely expunged from collection.
  */
-router.delete("/:id", recordsController.deleteRecord);
+router.delete('/:id', recordsController.deleteRecord);
 
 module.exports = router;

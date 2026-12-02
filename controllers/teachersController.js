@@ -1,4 +1,4 @@
-const Teacher = require("../models/teacher");
+const Teacher = require('../models/teacher');
 
 // GET all teachers
 exports.getAllTeachers = async (req, res) => {
@@ -6,12 +6,10 @@ exports.getAllTeachers = async (req, res) => {
     const teachers = await Teacher.find();
     res.status(200).json(teachers);
   } catch (err) {
-    res
-      .status(500)
-      .json({
-        message: "Error retrieving teachers catalog",
-        error: err.message,
-      });
+    res.status(500).json({
+      message: 'Error retrieving teachers catalog',
+      error: err.message,
+    });
   }
 };
 
@@ -20,12 +18,12 @@ exports.getTeacherById = async (req, res) => {
   try {
     const teacher = await Teacher.findOne({ teacherId: req.params.id });
     if (!teacher)
-      return res.status(404).json({ message: "Teacher record not found" });
+      return res.status(404).json({ message: 'Teacher record not found' });
     res.status(200).json(teacher);
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error retrieving teacher record", error: err.message });
+      .json({ message: 'Error retrieving teacher record', error: err.message });
   }
 };
 
@@ -35,27 +33,23 @@ exports.createTeacher = async (req, res) => {
 
   // Rubric Data Validation Requirement check
   if (!teacherId || !name || !department || !email) {
-    return res
-      .status(400)
-      .json({
-        message:
-          "Validation Failed: teacherId, name, department, and email are required fields.",
-      });
+    return res.status(400).json({
+      message:
+        'Validation Failed: teacherId, name, department, and email are required fields.',
+    });
   }
 
   try {
     const newTeacher = new Teacher(req.body);
     await newTeacher.save();
-    res
-      .status(201)
-      .json({
-        message: "Teacher profile stored successfully",
-        data: newTeacher,
-      });
+    res.status(201).json({
+      message: 'Teacher profile stored successfully',
+      data: newTeacher,
+    });
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error storing teacher record", error: err.message });
+      .json({ message: 'Error storing teacher record', error: err.message });
   }
 };
 
@@ -65,32 +59,28 @@ exports.updateTeacher = async (req, res) => {
 
   // Rubric Data Validation Requirement check
   if (!name || !department || !email) {
-    return res
-      .status(400)
-      .json({
-        message:
-          "Validation Failed: name, department, and email cannot be empty.",
-      });
+    return res.status(400).json({
+      message:
+        'Validation Failed: name, department, and email cannot be empty.',
+    });
   }
 
   try {
     const updatedTeacher = await Teacher.findOneAndUpdate(
       { teacherId: req.params.id },
       req.body,
-      { new: true },
+      { new: true }
     );
     if (!updatedTeacher)
-      return res.status(404).json({ message: "Teacher record not found" });
-    res
-      .status(200)
-      .json({
-        message: "Teacher record modified successfully",
-        data: updatedTeacher,
-      });
+      return res.status(404).json({ message: 'Teacher record not found' });
+    res.status(200).json({
+      message: 'Teacher record modified successfully',
+      data: updatedTeacher,
+    });
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error modifying teacher record", error: err.message });
+      .json({ message: 'Error modifying teacher record', error: err.message });
   }
 };
 
@@ -101,13 +91,13 @@ exports.deleteTeacher = async (req, res) => {
       teacherId: req.params.id,
     });
     if (!deletedTeacher)
-      return res.status(404).json({ message: "Teacher record not found" });
+      return res.status(404).json({ message: 'Teacher record not found' });
     res
       .status(200)
-      .json({ message: "Teacher profile completely expunged from collection" });
+      .json({ message: 'Teacher profile completely expunged from collection' });
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Error removing teacher record", error: err.message });
+      .json({ message: 'Error removing teacher record', error: err.message });
   }
 };

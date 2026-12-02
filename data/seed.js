@@ -1,8 +1,8 @@
-const mongoose = require("mongoose");
-const Record = require("../models/record");
-let records = require("./student-records.json");
+const mongoose = require('mongoose');
+const Record = require('../models/record');
+let records = require('./student-records.json');
 
-require("dotenv").config();
+require('dotenv').config();
 
 const seedDB = async () => {
   try {
@@ -18,7 +18,7 @@ const seedDB = async () => {
 
     mongoose.connection.close();
   } catch (error) {
-    console.error("❌ Error inserting student record(s):", error);
+    console.error('❌ Error inserting student record(s):', error);
     process.exit(1);
   }
 };

@@ -1,6 +1,5 @@
-﻿
-import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+﻿import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema(
   {
@@ -27,8 +26,8 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "teacher", "staff"],
-      default: "staff",
+      enum: ['admin', 'teacher', 'staff'],
+      default: 'staff',
       required: true,
     },
     isActive: {
@@ -38,16 +37,16 @@ const userSchema = new mongoose.Schema(
     },
     teacherId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Teacher",
+      ref: 'Teacher',
     },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) {
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) {
     return;
   }
 
@@ -58,6 +57,6 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+const User = mongoose.models.User || mongoose.model('User', userSchema);
 
 export default User;

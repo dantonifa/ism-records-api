@@ -1,5 +1,5 @@
-import { authorize } from "../../../../lib/authorization.js";
-import { createEnrollmentHandlers } from "../../../../lib/enrollmentHandlers.js";
+import { authorize } from '../../../../lib/authorization.js';
+import { createEnrollmentHandlers } from '../../../../lib/enrollmentHandlers.js';
 
 const handlers = createEnrollmentHandlers(authorize);
 

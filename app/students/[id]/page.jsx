@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
-import "../students.css";
-import ConfirmDialog from "../../../components/students/ConfirmDialog";
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import '../students.css';
+import ConfirmDialog from '../../../components/students/ConfirmDialog';
 import {
   ErrorMessage,
   LoadingState,
   SuccessMessage,
-} from "../../../components/students/Feedback";
-import { studentRequest } from "../../../lib/studentApi";
+} from '../../../components/students/Feedback';
+import { studentRequest } from '../../../lib/studentApi';
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -19,14 +19,14 @@ export default function StudentDetailPage() {
 
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [canManage, setCanManage] = useState(false);
   const [history, setHistory] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState("");
+  const [historyError, setHistoryError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -37,21 +37,21 @@ export default function StudentDetailPage() {
       }
 
       setLoading(true);
-      setError("");
+      setError('');
       setStudent(null);
       setCanManage(false);
       setHistory(null);
-      setHistoryError("");
+      setHistoryError('');
       setHistoryLoading(false);
       let response, payload;
       try {
         ({ response, payload } = await studentRequest(
-          `/api/students/${encodeURIComponent(studentId)}`,
+          `/api/students/${encodeURIComponent(studentId)}`
         ));
       } catch {
         if (!active) return;
         setStudent(null);
-        setError("Unable to load the student profile. Check your connection.");
+        setError('Unable to load the student profile. Check your connection.');
         setLoading(false);
         return;
       }
@@ -59,7 +59,7 @@ export default function StudentDetailPage() {
       if (!active) return;
       if (!response.ok || !payload.success) {
         setStudent(null);
-        setError(payload.message || "Student profile not found.");
+        setError(payload.message || 'Student profile not found.');
         setLoading(false);
         return;
       }
@@ -70,12 +70,21 @@ export default function StudentDetailPage() {
       if (payload.canViewHistory) {
         setHistoryLoading(true);
         try {
-          const result = await studentRequest(`/api/students/${encodeURIComponent(studentId)}/history`);
+          const result = await studentRequest(
+            `/api/students/${encodeURIComponent(studentId)}/history`
+          );
           if (!active) return;
-          if (result.response.ok && result.payload.success) setHistory(result.payload.data);
-          else setHistoryError(result.payload.message || "Unable to load academic history.");
+          if (result.response.ok && result.payload.success)
+            setHistory(result.payload.data);
+          else
+            setHistoryError(
+              result.payload.message || 'Unable to load academic history.'
+            );
         } catch {
-          if (active) setHistoryError("Unable to load academic history. Check your connection.");
+          if (active)
+            setHistoryError(
+              'Unable to load academic history. Check your connection.'
+            );
         } finally {
           if (active) setHistoryLoading(false);
         }
@@ -83,27 +92,29 @@ export default function StudentDetailPage() {
     }
 
     loadStudent();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [studentId]);
 
   async function archiveStudent() {
     setBusy(true);
-    setError("");
-    setSuccess("");
+    setError('');
+    setSuccess('');
 
     try {
       const { response, payload } = await studentRequest(
         `/api/students/${encodeURIComponent(studentId)}`,
-        { method: "DELETE" },
+        { method: 'DELETE' }
       );
       if (!response.ok || !payload.success) {
-        setError(payload.message || "Unable to remove student profile.");
+        setError(payload.message || 'Unable to remove student profile.');
         return;
       }
-      setSuccess(payload.message || "Student profile removed from normal use.");
+      setSuccess(payload.message || 'Student profile removed from normal use.');
       setStudent(payload.data);
     } catch {
-      setError("Unable to remove student profile. Check your connection.");
+      setError('Unable to remove student profile. Check your connection.');
     } finally {
       setBusy(false);
       setConfirmOpen(false);
@@ -125,7 +136,7 @@ export default function StudentDetailPage() {
           {student && canManage ? (
             <div className="student-actions">
               <a href={`/students/${student.studentId}/edit`}>Edit</a>
-              {student.status === "active" ? (
+              {student.status === 'active' ? (
                 <button
                   type="button"
                   className="student-danger"
@@ -161,7 +172,7 @@ export default function StudentDetailPage() {
               </div>
               <div>
                 <dt>Phone</dt>
-                <dd>{student.phone || "Not provided"}</dd>
+                <dd>{student.phone || 'Not provided'}</dd>
               </div>
               <div>
                 <dt>Grade level</dt>
@@ -185,7 +196,7 @@ export default function StudentDetailPage() {
               <button
                 type="button"
                 className="secondary"
-                onClick={() => router.push("/students")}
+                onClick={() => router.push('/students')}
               >
                 Return to list
               </button>
@@ -197,28 +208,49 @@ export default function StudentDetailPage() {
       {student && (historyLoading || historyError || history) ? (
         <section className="student-panel">
           <h2>Academic history</h2>
-          {historyLoading ? <LoadingState message="Loading academic history..." /> : null}
+          {historyLoading ? (
+            <LoadingState message="Loading academic history..." />
+          ) : null}
           <ErrorMessage message={historyError} />
           {history ? (
             <>
-              {history.enrollments.length === 0 && history.records.length === 0 ? <p>No enrollments or grades recorded.</p> : null}
+              {history.enrollments.length === 0 &&
+              history.records.length === 0 ? (
+                <p>No enrollments or grades recorded.</p>
+              ) : null}
               {history.enrollments.length > 0 ? (
                 <>
                   <h3>Enrollments</h3>
-                  <ul>{history.enrollments.map((enrollment) => (
-                    <li key={enrollment._id}>{enrollment.course ? `${enrollment.course.code} — ${enrollment.course.name}` : "Course unavailable"} ({enrollment.status})</li>
-                  ))}</ul>
+                  <ul>
+                    {history.enrollments.map((enrollment) => (
+                      <li key={enrollment._id}>
+                        {enrollment.course
+                          ? `${enrollment.course.code} — ${enrollment.course.name}`
+                          : 'Course unavailable'}{' '}
+                        ({enrollment.status})
+                      </li>
+                    ))}
+                  </ul>
                 </>
               ) : null}
               {history.records.length > 0 ? (
                 <>
                   <h3>Grades</h3>
-                  <ul>{history.records.map((record) => (
-                    <li key={record._id}>
-                      {record.course} — {record.year}, {record.seccion}{record.status === "archived" ? " (archived)" : ""}
-                      {" — "}{["parcial1", "parcial2", "parcial3", "parcial4"].map((key, index) => `Q${index + 1}: ${record.grades?.[key] ?? "Not graded"}`).join(", ")}
-                    </li>
-                  ))}</ul>
+                  <ul>
+                    {history.records.map((record) => (
+                      <li key={record._id}>
+                        {record.course} — {record.year}, {record.seccion}
+                        {record.status === 'archived' ? ' (archived)' : ''}
+                        {' — '}
+                        {['parcial1', 'parcial2', 'parcial3', 'parcial4']
+                          .map(
+                            (key, index) =>
+                              `Q${index + 1}: ${record.grades?.[key] ?? 'Not graded'}`
+                          )
+                          .join(', ')}
+                      </li>
+                    ))}
+                  </ul>
                 </>
               ) : null}
             </>

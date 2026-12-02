@@ -1,10 +1,9 @@
+import NextAuth from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
+import { z } from 'zod';
 
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
-import { z } from "zod";
-
-import User from "./models/User.js";
-import { dbConnect } from "./lib/db.js";
+import User from './models/User.js';
+import { dbConnect } from './lib/db.js';
 
 const credentialsSchema = z.object({
   email: z.string().trim().email(),
@@ -13,14 +12,14 @@ const credentialsSchema = z.object({
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
-    strategy: "jwt",
+    strategy: 'jwt',
   },
 
   providers: [
     Credentials({
       credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
       },
 
       async authorize(credentials) {
@@ -35,7 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         await dbConnect();
 
-        const user = await User.findOne({ email }).select("+password");
+        const user = await User.findOne({ email }).select('+password');
 
         if (!user || !user.isActive) {
           return null;
@@ -56,7 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-    callbacks: {
+  callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

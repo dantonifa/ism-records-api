@@ -1,6 +1,6 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const teachersController = require("../controllers/teachersController");
+const teachersController = require('../controllers/teachersController');
 
 /**
  * @swagger
@@ -35,7 +35,7 @@ const teachersController = require("../controllers/teachersController");
  *       200:
  *         description: Successfully fetched a JSON array containing all teacher documents.
  */
-router.get("/", teachersController.getAllTeachers);
+router.get('/', teachersController.getAllTeachers);
 
 /**
  * @swagger
@@ -54,7 +54,7 @@ router.get("/", teachersController.getAllTeachers);
  *       404:
  *         description: Teacher record not found.
  */
-router.get("/:id", teachersController.getTeacherById);
+router.get('/:id', teachersController.getTeacherById);
 
 /**
  * @swagger
@@ -73,7 +73,7 @@ router.get("/:id", teachersController.getTeacherById);
  *       400:
  *         description: Validation failed due to missing required attributes.
  */
-router.post("/", teachersController.createTeacher);
+router.post('/', teachersController.createTeacher);
 
 /**
  * @swagger
@@ -98,7 +98,7 @@ router.post("/", teachersController.createTeacher);
  *       400:
  *         description: Validation failed due to empty payload parameters.
  */
-router.put("/:id", teachersController.updateTeacher);
+router.put('/:id', teachersController.updateTeacher);
 
 /**
  * @swagger
@@ -115,6 +115,6 @@ router.put("/:id", teachersController.updateTeacher);
  *       200:
  *         description: Teacher profile completely expunged from database.
  */
-router.delete("/:id", teachersController.deleteTeacher);
+router.delete('/:id', teachersController.deleteTeacher);
 
 module.exports = router;

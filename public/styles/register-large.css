@@ -1,297 +1,298 @@
-@media screen and (min-width:481px) {
-    body{
-        width:60%;
-        background-color: #d3f2fd;
-        font-family: 'Roboto', sans-serif;
-        margin-top: 0px;
-        padding-top: 0px;
-        margin-left:auto;
-        margin-right:auto;
-    }
-    header{ 
-        display: flex;
-        align-items: center; /* Vertically centers the logo, title, and navigation links */
-        justify-content: space-between; /* Pushes identity to the left and navigation menu to the right */
-        width: 100%;
-        height: 120px; /* Streamlined from 200px for a more compact and elegant profile */
-        background-color: rgba(192, 251, 255, 0.816);
-        color: black;
-        padding: 0 20px;
-        box-sizing: border-box;
-    } 
-    header img {
-        height: 90px; /* Controls the institutional crest scaling safely */
-        width: auto;
-        object-fit: contain;
-        padding: 5px;
-    }
-    header h1 {
-        font-size: 24px; /* Reduced layout footprint to prevent wrapping links to a new line */
-        font-weight: bold;
-        margin: 0;
-        padding-left: 15px;
-        line-height: 1.2;
-    }
-    /* Navigation container no longer competes for full width; aligns cleanly to the right */
-    header nav { 
-        display: flex;
-        align-items: center;
-        height: 100%;
-    }
-    nav ul {
-        display: flex;
-        list-style-type: none;
-        margin: 0;
-        padding: 0;
-        gap: 15px; /* Replaces problematic centimeter margins with a clean layout flex gap */
-    }
-    nav ul li{
-        display:inline-flex;
-        align-items:center;
-        margin-left: auto;
-        margin-right: auto;
-    }
-    header nav ul li a { 
-        display: flex; 
-        align-items: center;
-        text-decoration: none;
-        color: black;
-        font-size: 18px; /* Optimized scale to fit your complete navigation structure neatly */
-        font-weight: bold;
-        padding: 10px 15px; /* Creates comfortable clickable padding areas for users */
-        border-radius: 5px;
-        transition: background-color 0.3s ease, color 0.3s ease;
-    }
-    header nav ul li a:hover { 
-        background-color: rgba(59, 240, 23, 0.841); 
-        color: white; /* Inverts text color on hover states to maintain high visibility contrast */
-    }
-    main{
-        display:flex;
-        flex-direction: column;
-        width:100%;
-        height:auto;
-        margin-top: 20px;
-        padding-top: 0px;
-        margin-left:auto;
-        margin-right:auto;
-    }
-    form{
-        display:flex;
-        width:100%;
-        flex-direction: column;
-        background-color: white;
-        margin-left:auto;
-        margin-right:auto;
-    }
-    form select{    
-        display:flex;
-        flex-direction: column;
-        font-size: 25px;
-        margin-bottom: 20px;
-        padding: 0px;
-        width: 100%;
-        height:50px;
-    }
-    form label{
-        display:flex;
-        width:100%;
-        font-size: 25px;
-        margin-bottom: 10px;
-        margin-left:20px;
-    }
-    form input{
-        display:flex;
-        flex-direction: column;
-        font-size: 25px;
-        margin-bottom: 20px;
-        margin-left:20px;
-        margin-right:0px;
-        padding: 0px;
-        width: auto;
-        height:50px;
-    }
-    form button{
-        display:flex;
-        flex-direction: column;
-        background-color: #00bcd4;
-        border: none;
-        color: white;
-        cursor: pointer;
-        font-size: 16px;
-        margin-top: 10px;
-        padding: 10px;
-        width: 100%;
-        height: 50px;
-    }
-    form button:hover{
-        background-color: #0097a7;
-    }
-    form p{
-        display:flex;
-        flex-direction: column;
-        font-size:25px;
-        margin: 0;
-        text-align: center;
-    }
-    form #formmessage{
-        display:flex;
-        font-size:25px;
-        margin: 0;
-        justify-content: center;
-        text-align: center;
-    }
-    form #message h1{
-        display:flex;
-        font-size:25px;
-        margin: 0;
-        text-align: center;
-    }
-    form select{
-        display:flex;
-        font-size: 25px;
-        margin-bottom: 20px;
-        padding: 0px;
-        width: auto;
-        height:50px;
-        margin-left:20px;
-        margin-right:0px;
-    }
+@media screen and (min-width: 481px) {
+  body {
+    width: 60%;
+    background-color: #d3f2fd;
+    font-family: 'Roboto', sans-serif;
+    margin-top: 0px;
+    padding-top: 0px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  header {
+    display: flex;
+    align-items: center; /* Vertically centers the logo, title, and navigation links */
+    justify-content: space-between; /* Pushes identity to the left and navigation menu to the right */
+    width: 100%;
+    height: 120px; /* Streamlined from 200px for a more compact and elegant profile */
+    background-color: rgba(192, 251, 255, 0.816);
+    color: black;
+    padding: 0 20px;
+    box-sizing: border-box;
+  }
+  header img {
+    height: 90px; /* Controls the institutional crest scaling safely */
+    width: auto;
+    object-fit: contain;
+    padding: 5px;
+  }
+  header h1 {
+    font-size: 24px; /* Reduced layout footprint to prevent wrapping links to a new line */
+    font-weight: bold;
+    margin: 0;
+    padding-left: 15px;
+    line-height: 1.2;
+  }
+  /* Navigation container no longer competes for full width; aligns cleanly to the right */
+  header nav {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  nav ul {
+    display: flex;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    gap: 15px; /* Replaces problematic centimeter margins with a clean layout flex gap */
+  }
+  nav ul li {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  header nav ul li a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: black;
+    font-size: 18px; /* Optimized scale to fit your complete navigation structure neatly */
+    font-weight: bold;
+    padding: 10px 15px; /* Creates comfortable clickable padding areas for users */
+    border-radius: 5px;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+  header nav ul li a:hover {
+    background-color: rgba(59, 240, 23, 0.841);
+    color: white; /* Inverts text color on hover states to maintain high visibility contrast */
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    margin-top: 20px;
+    padding-top: 0px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  form {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    background-color: white;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  form select {
+    display: flex;
+    flex-direction: column;
+    font-size: 25px;
+    margin-bottom: 20px;
+    padding: 0px;
+    width: 100%;
+    height: 50px;
+  }
+  form label {
+    display: flex;
+    width: 100%;
+    font-size: 25px;
+    margin-bottom: 10px;
+    margin-left: 20px;
+  }
+  form input {
+    display: flex;
+    flex-direction: column;
+    font-size: 25px;
+    margin-bottom: 20px;
+    margin-left: 20px;
+    margin-right: 0px;
+    padding: 0px;
+    width: auto;
+    height: 50px;
+  }
+  form button {
+    display: flex;
+    flex-direction: column;
+    background-color: #00bcd4;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+    padding: 10px;
+    width: 100%;
+    height: 50px;
+  }
+  form button:hover {
+    background-color: #0097a7;
+  }
+  form p {
+    display: flex;
+    flex-direction: column;
+    font-size: 25px;
+    margin: 0;
+    text-align: center;
+  }
+  form #formmessage {
+    display: flex;
+    font-size: 25px;
+    margin: 0;
+    justify-content: center;
+    text-align: center;
+  }
+  form #message h1 {
+    display: flex;
+    font-size: 25px;
+    margin: 0;
+    text-align: center;
+  }
+  form select {
+    display: flex;
+    font-size: 25px;
+    margin-bottom: 20px;
+    padding: 0px;
+    width: auto;
+    height: 50px;
+    margin-left: 20px;
+    margin-right: 0px;
+  }
 
-    .req::after {
-        font-size: 15px;
-        content: " *️⃣";
-    }
+  .req::after {
+    font-size: 15px;
+    content: ' *️⃣';
+  }
 
-    .smaller {
-        display:flex;
-        flex-direction: column;
-        font-size: 20px;
-    }
+  .smaller {
+    display: flex;
+    flex-direction: column;
+    font-size: 20px;
+  }
 
-    form p a{
-        color: #00bcd4;
-    }
-    form p a:hover{
-        color: #0097a7;
-    }
-    form p.error{
-        color: red;
-        font-weight: bold;
-        margin-bottom: 10px;
-        text-align: center;
-    }
-    form p.success{
-        color: green;
-        font-weight: bold;
-        margin-bottom: 10px;
-        text-align: center;
-    }
-     body footer {
-        display: grid;
-        grid-template-columns:1fr 1fr 1fr;
-        width: 100%;
-        height: auto;
-        background-color: rgba(160, 224, 158, 0.855);
-        color: black;
-        font-weight: bold;
-        font-size: 30px;
-        margin-left:auto;
-        margin-right:auto;
-        border: 2px solid black;
-        border-radius: 10px;
-        margin-top:20px;
-    }
-    footer #flag-container {
-        grid-column-start: 1;
-        grid-column-end: 2;
-        display: block;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        height: auto;
-        margin-top: 10px;
-        margin-bottom: 10px;
-    }
-    footer #flag-container #text {
-        margin-top: auto;
-        margin-bottom: auto;
-    }
-    footer #flag-container #flag {
-        margin-left: auto;
-        margin-right: auto;
-        resize: both;
-        width: 200px;
-        height: auto;
-        margin-top:10px;
-        margin-bottom: 20px;
-    }
-    footer #flag-container img {
-        width: 180px;
-        height: auto;
-        object-fit: contain;
-    }
-    footer #social_media {
-        grid-column-start: 2;
-        grid-column-end: 3;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        height: auto;
-        margin-top: 10px;
-        margin-bottom: 10px;
-    }
-    footer #social_media a {
-        margin-top: auto;
-        margin-bottom: auto;
-        padding-left:15px;
-        padding-right:15px;
-    }
-    footer #social_media img {
-        resize: both;
-        width: 80px;
-        height: auto;
-    }
-    
-    footer #social_media img:hover {
-        transform: scale(1.1);
-        transition: transform 0.3s;
-    }
-    footer #update {
-        grid-column-start: 3;
-        grid-column-end: 4;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        height: auto;
-    }
-    footer .last_modified {
-        margin-top: auto;
-        margin-bottom: auto;
-        padding-left:15px;
-        text-align: center;
-    }
-    footer .last_modified p {
-        font-size: 25px;
-        margin-left: auto;
-        margin-right: auto;
-        text-align: center;
+  form p a {
+    color: #00bcd4;
+  }
+  form p a:hover {
+    color: #0097a7;
+  }
+  form p.error {
+    color: red;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  form p.success {
+    color: green;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  body footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: 100%;
+    height: auto;
+    background-color: rgba(160, 224, 158, 0.855);
+    color: black;
+    font-weight: bold;
+    font-size: 30px;
+    margin-left: auto;
+    margin-right: auto;
+    border: 2px solid black;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+  footer #flag-container {
+    grid-column-start: 1;
+    grid-column-end: 2;
+    display: block;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+  footer #flag-container #text {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+  footer #flag-container #flag {
+    margin-left: auto;
+    margin-right: auto;
+    resize: both;
+    width: 200px;
+    height: auto;
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+  footer #flag-container img {
+    width: 180px;
+    height: auto;
+    object-fit: contain;
+  }
+  footer #social_media {
+    grid-column-start: 2;
+    grid-column-end: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+  footer #social_media a {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  footer #social_media img {
+    resize: both;
+    width: 80px;
+    height: auto;
+  }
 
-    }
-    footer .review_count {
-        margin-top: auto;
-        margin-bottom: auto;
-        padding-left:15px;
-        text-align: center;
-    }
-    footer .review_count p {
-        font-size: 25px;
-        margin-left: auto;
-        margin-right: auto;
-        text-align: center;
-    }
+  footer #social_media img:hover {
+    transform: scale(1.1);
+    transition: transform 0.3s;
+  }
+  footer #update {
+    grid-column-start: 3;
+    grid-column-end: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: auto;
+  }
+  footer .last_modified {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-left: 15px;
+    text-align: center;
+  }
+  footer .last_modified p {
+    font-size: 25px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+  footer .review_count {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-left: 15px;
+    text-align: center;
+  }
+  footer .review_count p {
+    font-size: 25px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
 }

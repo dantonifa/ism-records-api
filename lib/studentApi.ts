@@ -1,8 +1,11 @@
-import type { ApiResponse } from "../types/records";
+import type { ApiResponse } from '../types/records';
 
-export async function studentRequest<T = unknown>(path: string, options: RequestInit = {}) {
+export async function studentRequest<T = unknown>(
+  path: string,
+  options: RequestInit = {}
+) {
   const headers = {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
     ...(options.headers || {}),
   };
 
@@ -17,7 +20,7 @@ export async function studentRequest<T = unknown>(path: string, options: Request
   } catch {
     payload = {
       success: false,
-      message: "The server returned an unexpected response.",
+      message: 'The server returned an unexpected response.',
     };
   }
 
