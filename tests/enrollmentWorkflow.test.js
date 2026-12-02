@@ -260,3 +260,33 @@ test('listing returns enrollments with limited student and course details', asyn
     ['course', 'code name status'],
   ]);
 });
+
+test('enrollment queries are configured before their thenable executes', async (t) => {
+  const { createEnrollmentHandlers } =
+    await import('../lib/enrollmentHandlers.js');
+  const handlers = createEnrollmentHandlers(async () => ({
+    user: { role: 'admin' },
+  }));
+  t.mock.method(mongoose, 'connect', async () => mongoose);
+  const operations = [];
+  const query = {
+    sort() {
+      operations.push('sort');
+      return this;
+    },
+    populate(path) {
+      operations.push(path);
+      return this;
+    },
+    lean() {
+      operations.push('lean');
+      return this;
+    },
+    then(resolve, reject) {
+      return Promise.resolve([{ _id: enrollmentId }]).then(resolve, reject);
+    },
+  };
+  t.mock.method(Enrollment, 'find', () => query);
+  assert.equal((await handlers.list()).status, 200);
+  assert.deepEqual(operations, ['sort', 'student', 'course', 'lean']);
+});

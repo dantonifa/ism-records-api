@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import Navbar from "../../components/Navbar";
-import styles from "../../styles/school-pages.module.css";
+import { useState } from 'react';
+import Image from 'next/image';
+import Navbar from '../../components/Navbar';
+import styles from '../../styles/school-pages.module.css';
 
 const INITIAL_FORM = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  mobile: "",
-  grade: "",
+  firstName: '',
+  lastName: '',
+  email: '',
+  mobile: '',
+  grade: '',
 };
 
 export default function RegisterPage() {
@@ -37,7 +37,7 @@ export default function RegisterPage() {
           alt="Instituto Privado Salvador Moncada Logo"
           width={61}
           height={70}
-          style={{ height: "70px", width: "auto", objectFit: "contain" }}
+          style={{ height: '70px', width: 'auto', objectFit: 'contain' }}
         />
         <h1>INSTITUTO PRIVADO SALVADOR MONCADA</h1>
         <Navbar />
@@ -48,10 +48,10 @@ export default function RegisterPage() {
           <section role="status" className={styles.statusCard}>
             <h2>Thank you for registering!</h2>
             <p>
-              We have received your enrollment inquiry for{" "}
+              We have received your enrollment inquiry for{' '}
               <strong>
                 {submittedData.firstName} {submittedData.lastName}
-              </strong>{" "}
+              </strong>{' '}
               ({submittedData.grade} Grade). Our admissions team will reach out
               to <strong>{submittedData.email}</strong> shortly.
             </p>

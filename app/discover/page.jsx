@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Image from "next/image";
-import Navbar from "../../components/Navbar";
-import styles from "../../styles/school-pages.module.css";
+import { useState } from 'react';
+import Image from 'next/image';
+import Navbar from '../../components/Navbar';
+import styles from '../../styles/school-pages.module.css';
 
 export default function DiscoverPage() {
   const currentYear = new Date().getFullYear();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
 
   async function handleBookSearch(e) {
@@ -19,7 +19,7 @@ export default function DiscoverPage() {
     if (!trimmed) return;
 
     setLoading(true);
-    setError("");
+    setError('');
     setSearched(true);
 
     try {
@@ -27,12 +27,12 @@ export default function DiscoverPage() {
         `https://openlibrary.org/search.json?q=${encodeURIComponent(trimmed)}&limit=6`
       );
       if (!res.ok) {
-        throw new Error("Unable to fetch books from Open Library.");
+        throw new Error('Unable to fetch books from Open Library.');
       }
       const data = await res.json();
       setBooks(Array.isArray(data.docs) ? data.docs : []);
     } catch (err) {
-      setError(err.message || "Error searching Open Library.");
+      setError(err.message || 'Error searching Open Library.');
       setBooks([]);
     } finally {
       setLoading(false);
@@ -47,7 +47,7 @@ export default function DiscoverPage() {
           alt="Instituto Privado Salvador Moncada Logo"
           width={61}
           height={70}
-          style={{ height: "70px", width: "auto", objectFit: "contain" }}
+          style={{ height: '70px', width: 'auto', objectFit: 'contain' }}
         />
         <h1>INSTITUTO PRIVADO SALVADOR MONCADA</h1>
         <Navbar />
@@ -101,8 +101,8 @@ export default function DiscoverPage() {
             <h2>Pickling Industry</h2>
             <p>
               Students are taught how to preserve vegetables, by pickling them;
-              also, they make jam, with tropical fruits like pineapples, mangoes,
-              and guava.
+              also, they make jam, with tropical fruits like pineapples,
+              mangoes, and guava.
             </p>
           </div>
           <picture id="pickling" className={styles.cardMedia}>
@@ -138,7 +138,7 @@ export default function DiscoverPage() {
               className={styles.searchButton}
               disabled={loading}
             >
-              {loading ? "Searching..." : "Search"}
+              {loading ? 'Searching...' : 'Search'}
             </button>
           </form>
 
@@ -157,9 +157,11 @@ export default function DiscoverPage() {
                   <li key={book.key}>
                     <strong>{book.title}</strong>
                     {book.author_name?.length
-                      ? ` — ${book.author_name.slice(0, 2).join(", ")}`
-                      : ""}
-                    {book.first_publish_year ? ` (${book.first_publish_year})` : ""}
+                      ? ` — ${book.author_name.slice(0, 2).join(', ')}`
+                      : ''}
+                    {book.first_publish_year
+                      ? ` (${book.first_publish_year})`
+                      : ''}
                   </li>
                 ))}
               </ul>
