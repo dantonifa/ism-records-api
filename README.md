@@ -103,7 +103,7 @@ the academic-record unique index. Do not merge or discard records automatically.
 
 On December 2, 2026, a mobile Lighthouse audit of the home page ran against a
 local production build of the proposed fixes in
-[#49](https://github.com/dantonifa/ism-records-api/pull/49), using headless
+[#48](https://github.com/dantonifa/ism-records-api/pull/48), using headless
 Chrome and an isolated demo database:
 
 | Page | Performance | Accessibility | Best Practices | SEO |
