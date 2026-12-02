@@ -7,11 +7,10 @@ JavaScript and TypeScript, Auth.js v5, and MongoDB with Mongoose.
 
 ## Team
 
+- David Antonio Fajardo Ponce
+- Christina Dobbins
 - Abdullahi Bolutife Mohammed
 - Emmanuel Okon Bassey
-- David Antonio Fajardo Ponce
-- Obiri Bempa Asiedu
-- Christina Dobbins
 - Pascal Okezie
 
 ## Setup and deployment
@@ -102,8 +101,7 @@ the academic-record unique index. Do not merge or discard records automatically.
 ## Lighthouse and contrast audits
 
 On December 2, 2026, a mobile Lighthouse audit of the home page ran against a
-local production build of the proposed fixes in
-[#48](https://github.com/dantonifa/ism-records-api/pull/48), using headless
+local production build, including changes not yet deployed, using headless
 Chrome and an isolated demo database:
 
 | Page | Performance | Accessibility | Best Practices | SEO |
@@ -111,13 +109,15 @@ Chrome and an isolated demo database:
 | Home | 98 | 100 | 100 | 100 |
 
 Accessibility, Best Practices, and SEO are tied for strongest at 100;
-Performance is weakest at 98.
+Performance is weakest at 98. The preceding run scored 97 for Performance;
+scores can vary between runs.
 
-Automated axe-core AA and AAA contrast checks of selected public and
-authenticated page states in the same local build found no reported violations,
-but some elements required manual review. These checks are not Chrome CSS
-Overview. Run CSS Overview and repeat Lighthouse against the final deployment
-before submitting; the local results do not verify the deployed site.
+Chrome DevTools CSS Overview reported **zero WCAG AA and AAA contrast issues**
+on 19 application pages at 320px and 1280px, and on selected validation,
+navigation, teacher, and staff states at 320px. The checks used fictional local
+data and did not include third-party content. Repeat both audits against the
+final deployment before submitting; local results do not verify the deployed
+site or every possible page state.
 
 ## Known issues and opportunities
 
@@ -136,3 +136,4 @@ before submitting; the local results do not verify the deployed site.
 - [Project diagram](docs/project-diagram.svg)
 - [GitHub Project Board](https://github.com/users/dantonifa/projects/3)
 - [Week 04 milestone](https://github.com/dantonifa/ism-records-api/milestone/1)
+- [Week 05 project summary](docs/week-05-project-summary.md)
