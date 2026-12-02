@@ -1,3 +1,5 @@
+import '../styles/site.css';
+
 export const metadata = {
   title: "Instituto Privado Salvador Moncada",
   description: "Academic Records Management Platform",

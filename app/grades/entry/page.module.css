@@ -57,7 +57,7 @@
 
 .brandSubtitle {
   margin-top: 0.2rem;
-  color: #52717a;
+  color: #355863;
   font-size: 0.8rem;
 }
 
@@ -77,7 +77,7 @@
 
 .intro .eyebrow {
   margin: 0 0 0.45rem;
-  color: #137068;
+  color: #125a56;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -93,7 +93,7 @@
 
 .intro > p:last-child {
   margin: 0.6rem 0 0;
-  color: #526b73;
+  color: #355863;
   line-height: 1.5;
 }
 
@@ -132,7 +132,7 @@
 
 .sectionHeading p {
   margin: 0.35rem 0 0;
-  color: #61767d;
+  color: #355863;
   font-size: 0.85rem;
 }
 
@@ -161,7 +161,7 @@
 
 .field label span {
   margin-left: 0.25rem;
-  color: #647d84;
+  color: #355863;
   font-size: 0.75rem;
   font-weight: 400;
 }
@@ -181,7 +181,7 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #71878d;
+  color: #355863;
 }
 
 .field input:focus,
@@ -205,7 +205,7 @@
   padding: 0.8rem 1.2rem;
   border: 0;
   border-radius: 0.5rem;
-  background: #126d66;
+  background: #125568;
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -213,7 +213,7 @@
 }
 
 .actions button:hover {
-  background: #0c5752;
+  background: #0c3f4d;
 }
 
 .actions button:focus-visible,
