@@ -39,7 +39,6 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   }
-  // ...rest of your JSX stays identical
 
   return (
     <main>
