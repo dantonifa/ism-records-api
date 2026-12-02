@@ -1,8 +1,5 @@
-
-import crypto from 'node:crypto';
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
-import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 
 import User from './models/User.js';
@@ -10,16 +7,8 @@ import { dbConnect } from './lib/db.js';
 
 const credentialsSchema = z.object({
   email: z.string().trim().email(),
-  password: z.string().min(1),
+  password: z.string().min(8),
 });
-
-function safeEqual(a, b) {
-  if (!a || !b) return false;
-  const bufA = Buffer.from(String(a), 'utf8');
-  const bufB = Buffer.from(String(b), 'utf8');
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -48,58 +37,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
           await dbConnect();
 
-          const dbUser = await User.findOne({ email }).select('+password');
-          if (dbUser && dbUser.isActive !== false && dbUser.password) {
-            const matches =
-              typeof dbUser.comparePassword === 'function'
-                ? await dbUser.comparePassword(password)
-                : await bcrypt.compare(password, dbUser.password);
-
-            if (matches) {
-              return {
-                id: String(dbUser._id),
-                name: dbUser.name || 'User',
-                email: dbUser.email,
-                role: dbUser.role || 'staff',
-              };
-            }
+          const user = await User.findOne({ email }).select('+password');
+          if (!user || !user.isActive) {
+            return null;
           }
 
-          const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-          const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
-          const adminPlainPassword = process.env.ADMIN_PASSWORD;
-
-          const emailMatches = Boolean(adminEmail && email === adminEmail);
-          const hashMatches = Boolean(
-            emailMatches &&
-            adminPasswordHash &&
-            (await bcrypt.compare(password, adminPasswordHash))
-          );
-          const plainMatches = Boolean(
-            emailMatches &&
-            adminPlainPassword &&
-            safeEqual(password, adminPlainPassword)
-          );
-
-          if (hashMatches || plainMatches) {
-            return {
-              id: 'admin',
-              name: 'Admin',
-              email: adminEmail,
-              role: 'admin',
-            };
+          const passwordMatches = await user.comparePassword(password);
+          if (!passwordMatches) {
+            return null;
           }
-          console.log('AUTH DEBUG:', {
-            hasAdminEmail: Boolean(adminEmail),
-            emailMatches,
-            hasPlainPass: Boolean(adminPlainPassword),
-            plainMatches,
-            hasHash: Boolean(adminPasswordHash),
-            hashLength: adminPasswordHash?.length ?? 0,
-            hashMatches,
-            dbUserFound: Boolean(dbUser),
-          });
-          return null;
+
+          return {
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            role: user.role,
+          };
         } catch (error) {
           console.error('Auth authorize error:', error);
           return null;

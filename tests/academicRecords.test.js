@@ -15,6 +15,69 @@ function request(method, body) {
   });
 }
 
+test('record creation requires active references and cannot write unreviewed grades', async (t) => {
+  const { createAcademicRecordHandlers } =
+    await import('../lib/academicRecords.js');
+  const handlers = createAcademicRecordHandlers(
+    async () => ({ user: { role: 'staff' } }),
+    async () => ({})
+  );
+  const body = {
+    studentId: 'student-1',
+    name: 'Test Student',
+    course: 'math',
+    grado: '10',
+    seccion: 'A',
+    year: 2026,
+  };
+  assert.equal(
+    (await handlers.create(request('POST', { ...body, grades: { parcial1: 0 } })))
+      .status,
+    400
+  );
+
+  t.mock.method(mongoose, 'connect', async () => mongoose);
+  t.mock.method(Record, 'exists', async () => false);
+  let student = null;
+  let course = null;
+  let enrollment = false;
+  const findStudent = t.mock.method(Student, 'findOne', () => ({
+    lean: async () => student,
+  }));
+  const findCourse = t.mock.method(Course, 'findOne', () => ({
+    lean: async () => course,
+  }));
+  const findEnrollment = t.mock.method(Enrollment, 'exists', async () => enrollment);
+  const create = t.mock.method(Record, 'create', async (data) => data);
+
+  assert.equal((await handlers.create(request('POST', body))).status, 409);
+  student = { _id: new mongoose.Types.ObjectId() };
+  course = { _id: new mongoose.Types.ObjectId() };
+  assert.equal((await handlers.create(request('POST', body))).status, 409);
+  assert.equal(create.mock.callCount(), 0);
+  enrollment = true;
+  const response = await handlers.create(
+    request('POST', { ...body, grades: { parcial1: null } })
+  );
+  assert.equal(response.status, 201);
+  assert.deepEqual(findStudent.mock.calls[0].arguments[0], {
+    studentId: 'student-1',
+    section: 'A',
+    year: 2026,
+    status: 'active',
+  });
+  assert.deepEqual(findCourse.mock.calls[0].arguments[0], {
+    code: 'MATH',
+    status: 'active',
+  });
+  assert.deepEqual(findEnrollment.mock.calls[0].arguments[0], {
+    student: student._id,
+    course: course._id,
+    status: 'active',
+  });
+  assert.equal(create.mock.calls[0].arguments[0].course, 'MATH');
+});
+
 test('only admins can list and restore archived records with active references', async (t) => {
   const { createAcademicRecordHandlers } =
     await import('../lib/academicRecords.js');

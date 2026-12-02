@@ -89,6 +89,8 @@ unique and cannot be reused after archiving. Required unique database indexes
 must be in place.
 
 Grade requests remain pending until staff or administrators review them.
+New academic records require an existing active student, course, and enrollment
+matching the student's section and year; grades must be submitted for review.
 Approval requires a matching year and MongoDB transaction support; it rejects
 stale or ambiguous records and inactive references. Rejections retain the
 reason without changing grades. Reviewed requests retain audit information.

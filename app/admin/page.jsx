@@ -29,7 +29,7 @@ export default function AdminPage() {
         fetch('/api/admin/assignments', { credentials: 'include' }),
       ]);
       const results = await Promise.all(
-        responses.map((response) => response.json().catch(() => ({})))
+        responses.map((response) => response.json())
       );
       if (responses.some((response) => !response.ok)) {
         const failed = results.find((r) => r?.message || r?.error);
@@ -37,11 +37,16 @@ export default function AdminPage() {
           failed?.message || failed?.error || 'Unable to load administration data.'
         );
       }
-      setUsers(Array.isArray(results[0]?.data) ? results[0].data : []);
-      setTeachers(Array.isArray(results[1]?.data) ? results[1].data : []);
-      setAssignments(Array.isArray(results[2]?.data) ? results[2].data : []);
+      if (results.some((result) => !Array.isArray(result?.data))) {
+        throw new Error('Invalid administration data received.');
+      }
+      setUsers(results[0].data);
+      setTeachers(results[1].data);
+      setAssignments(results[2].data);
+      return true;
     } catch (error) {
       showStatus(error.message || 'Unable to load administration data.', true);
+      return false;
     }
   }, [showStatus]);
 
@@ -60,14 +65,15 @@ export default function AdminPage() {
         credentials: 'include',
         ...(data !== undefined ? { body: JSON.stringify(data) } : {}),
       });
-      const result = await response.json().catch(() => ({}));
+      const result = await response.json();
       if (!response.ok || result.success === false) {
         throw new Error(
           result.message || result.error || `Request failed (${response.status}).`
         );
       }
-      await load();
-      showStatus(result.message || successText, false);
+      if (await load()) {
+        showStatus(result.message || successText, false);
+      }
     } catch (error) {
       showStatus(error.message || 'Request failed.', true);
     } finally {
