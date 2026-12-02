@@ -16,8 +16,21 @@ const recordSchema = new mongoose.Schema(
     year: { type: Number, required: true },
     status: { type: String, enum: ['active', 'archived'], default: 'active' },
   },
-  { versionKey: false }
-); // 👈 disables __v
+  {
+    versionKey: false,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
+);
+
+recordSchema
+  .virtual('grade')
+  .get(function () {
+    return this.grado;
+  })
+  .set(function (value) {
+    this.grado = value;
+  });
 
 recordSchema.index(
   { studentId: 1, course: 1, seccion: 1, year: 1 },
