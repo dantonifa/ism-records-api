@@ -1,7 +1,17 @@
-import Image from "next/image";
-import Navbar from "../components/Navbar";
+import Image from 'next/image';
+import Navbar from '../components/Navbar';
+import { getRegisteredUserCount } from '../lib/userCount';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  let userCount;
+  try {
+    userCount = await getRegisteredUserCount();
+  } catch (error) {
+    console.error('Unable to count registered users:', error.name);
+  }
+
   return (
     <>
       <header>
@@ -10,7 +20,7 @@ export default function HomePage() {
           alt="Instituto Privado Salvador Moncada Logo"
           width={61}
           height={70}
-          style={{ height: "70px", width: "auto", objectFit: "contain" }}
+          style={{ height: '70px', width: 'auto', objectFit: 'contain' }}
         />
         <h1>INSTITUTO PRIVADO SALVADOR MONCADA</h1>
         <Navbar />
@@ -34,8 +44,8 @@ export default function HomePage() {
             <p>
               The High School Salvador Moncada has its name as a tribute to the
               Honduran Doctor, Sir Salvador Moncada, who did many contributions
-              to the Science in the fields of inflammation, vascular biology, and
-              cell growth. Precisely, the mission of Salvador Moncada High
+              to the Science in the fields of inflammation, vascular biology,
+              and cell growth. Precisely, the mission of Salvador Moncada High
               School is to prepare the students for advancing in their academic
               careers to contribute to the society in the fields where they are
               talented for, wether be Science or Arts.
@@ -147,7 +157,8 @@ export default function HomePage() {
           {/* Number of registered users */}
           <div className="review_count">
             <p>
-              Number of registered users: <span id="review-count">0</span>
+              Number of registered users:{' '}
+              <span>{userCount ?? 'Unavailable'}</span>
             </p>
           </div>
         </div>

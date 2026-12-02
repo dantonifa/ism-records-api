@@ -7,6 +7,8 @@ and academic history.
 
 The repository includes a Next.js app, MongoDB models, and an older Express
 server with static pages under `public/`.
+The home page displays the total number of registered accounts, including
+accounts awaiting approval; it shows "Unavailable" if the count cannot be read.
 
 ## Team members
 
@@ -37,6 +39,9 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000). Set `MONGODB_URI` and
 `AUTH_SECRET` in a local environment file and in the deployment environment.
 Obtain both securely; do not commit credentials or tokens.
+When running a production build outside Vercel, also set `AUTH_URL` to the
+application's public origin (for example, `http://localhost:3000` for a local
+production run) so Auth.js can verify the host.
 
 ## Deployment
 

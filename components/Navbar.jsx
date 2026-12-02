@@ -1,44 +1,44 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import "./Navbar.css";
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import './Navbar.css';
 
 const NAV_GROUPS = [
   {
-    id: "school",
-    label: "SCHOOL",
+    id: 'school',
+    label: 'SCHOOL',
     items: [
-      { label: "Discover", href: "/discover.html", externalStatic: true },
-      { label: "Register", href: "/register.html", externalStatic: true },
-      { label: "Request Account", href: "/signup" },
+      { label: 'Discover', href: '/discover.html', externalStatic: true },
+      { label: 'Register', href: '/register.html', externalStatic: true },
+      { label: 'Request Account', href: '/signup' },
     ],
   },
   {
-    id: "academics",
-    label: "ACADEMICS",
+    id: 'academics',
+    label: 'ACADEMICS',
     items: [
-      { label: "Students", href: "/students" },
-      { label: "Courses", href: "/courses" },
-      { label: "Enrollments", href: "/enrollments" },
+      { label: 'Students', href: '/students' },
+      { label: 'Courses', href: '/courses' },
+      { label: 'Enrollments', href: '/enrollments' },
     ],
   },
   {
-    id: "grades-records",
-    label: "GRADES & RECORDS",
+    id: 'grades-records',
+    label: 'GRADES & RECORDS',
     items: [
-      { label: "Records", href: "/records.html", externalStatic: true },
-      { label: "Grades", href: "/grades/entry" },
-      { label: "Review Grades", href: "/grades/review" },
+      { label: 'Records', href: '/records.html', externalStatic: true },
+      { label: 'Grades', href: '/grades/entry' },
+      { label: 'Review Grades', href: '/grades/review' },
     ],
   },
   {
-    id: "account",
-    label: "ACCOUNT",
+    id: 'account',
+    label: 'ACCOUNT',
     items: [
-      { label: "Admin", href: "/admin" },
-      { label: "Sign In", href: "/api/auth/signin", externalStatic: true },
+      { label: 'Admin', href: '/admin' },
+      { label: 'Sign In', href: '/api/auth/signin', externalStatic: true },
     ],
   },
 ];
@@ -66,7 +66,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
     }
 
     function handleKeyDown(event) {
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         const previousOpen = openDropdown;
         setOpenDropdown(null);
         setMobileMenuOpen(false);
@@ -76,11 +76,11 @@ export default function Navbar({ user = null, onSignOut = null }) {
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [openDropdown]);
 
@@ -91,34 +91,39 @@ export default function Navbar({ user = null, onSignOut = null }) {
   return (
     <nav
       ref={navRef}
-      id="nav-container"
+      id="ism-navbar"
       className="ism-navbar"
       aria-label="Primary Navigation"
     >
       <button
         type="button"
-        id="menu"
+        id="ism-menu-toggle"
         className="ism-mobile-toggle"
         aria-expanded={mobileMenuOpen}
         aria-controls="ism-nav-list"
-        aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-        onClick={() => setMobileMenuOpen((prev) => !prev)}
+        aria-label={
+          mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+        }
+        onClick={() => {
+          setMobileMenuOpen(!mobileMenuOpen);
+          if (mobileMenuOpen) setOpenDropdown(null);
+        }}
       >
         <span className="ism-hamburger-icon" aria-hidden="true">
-          {mobileMenuOpen ? "✕" : "☰"}
+          {mobileMenuOpen ? '✕' : '☰'}
         </span>
       </button>
 
       <ul
         id="ism-nav-list"
-        className={`ism-nav-list ${mobileMenuOpen ? "is-open" : ""}`}
+        className={`ism-nav-list ${mobileMenuOpen ? 'is-open' : ''}`}
       >
         {/* Direct Home Link */}
         <li className="ism-nav-item">
           <Link
             href="/"
-            className={`ism-nav-link ${pathname === "/" ? "is-active" : ""}`}
-            aria-current={pathname === "/" ? "page" : undefined}
+            className={`ism-nav-link ${pathname === '/' ? 'is-active' : ''}`}
+            aria-current={pathname === '/' ? 'page' : undefined}
           >
             HOME
           </Link>
@@ -127,12 +132,14 @@ export default function Navbar({ user = null, onSignOut = null }) {
         {/* Grouped Dropdown Folders */}
         {NAV_GROUPS.map((group) => {
           const isOpen = openDropdown === group.id;
-          const hasActiveChild = group.items.some((item) => pathname === item.href);
+          const hasActiveChild = group.items.some(
+            (item) => pathname === item.href
+          );
 
           return (
             <li
               key={group.id}
-              className={`ism-nav-item ism-dropdown ${isOpen ? "is-open" : ""}`}
+              className={`ism-nav-item ism-dropdown ${isOpen ? 'is-open' : ''}`}
               onMouseEnter={() => {
                 if (window.innerWidth > 820) setOpenDropdown(group.id);
               }}
@@ -145,7 +152,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
                   triggerRefs.current[group.id] = el;
                 }}
                 type="button"
-                className={`ism-dropdown-trigger ${hasActiveChild ? "is-active" : ""}`}
+                className={`ism-dropdown-trigger ${hasActiveChild ? 'is-active' : ''}`}
                 aria-expanded={isOpen}
                 aria-haspopup="true"
                 aria-controls={`dropdown-${group.id}`}
@@ -169,7 +176,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
                       {item.externalStatic ? (
                         <a
                           href={item.href}
-                          className={`ism-dropdown-link ${isActive ? "is-active" : ""}`}
+                          className={`ism-dropdown-link ${isActive ? 'is-active' : ''}`}
                           onClick={() => {
                             setOpenDropdown(null);
                             setMobileMenuOpen(false);
@@ -180,8 +187,8 @@ export default function Navbar({ user = null, onSignOut = null }) {
                       ) : (
                         <Link
                           href={item.href}
-                          className={`ism-dropdown-link ${isActive ? "is-active" : ""}`}
-                          aria-current={isActive ? "page" : undefined}
+                          className={`ism-dropdown-link ${isActive ? 'is-active' : ''}`}
+                          aria-current={isActive ? 'page' : undefined}
                           onClick={() => {
                             setOpenDropdown(null);
                             setMobileMenuOpen(false);
@@ -195,7 +202,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
                 })}
 
                 {/* Sign Out action inside Account folder */}
-                {group.id === "account" && (
+                {group.id === 'account' && (
                   <li className="ism-dropdown-item ism-dropdown-divider">
                     {onSignOut ? (
                       <button
@@ -207,7 +214,7 @@ export default function Navbar({ user = null, onSignOut = null }) {
                           onSignOut();
                         }}
                       >
-                        Sign Out{user?.name ? ` (${user.name})` : ""}
+                        Sign Out{user?.name ? ` (${user.name})` : ''}
                       </button>
                     ) : (
                       <Link
