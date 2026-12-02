@@ -101,23 +101,23 @@ the academic-record unique index. Do not merge or discard records automatically.
 
 ## Lighthouse and contrast audits
 
-Mobile Lighthouse audits of the deployed site (headless Chrome, incognito,
-December 1, 2026):
+On December 2, 2026, a mobile Lighthouse audit of the home page ran against a
+local production build of the proposed fixes in
+[#49](https://github.com/dantonifa/ism-records-api/pull/49), using headless
+Chrome and an isolated demo database:
 
 | Page | Performance | Accessibility | Best Practices | SEO |
 | --- | --- | --- | --- | --- |
-| Home | 98 | 100 | 96 | 100 |
-| Login | 99 | 100 | 100 | 100 |
+| Home | 98 | 100 | 100 | 100 |
 
-Accessibility and SEO are the strongest categories at 100 on every audited
-page; Best Practices is the weakest at 96 on the home page, where one promo
-image is served at a lower resolution than its displayed size.
+Accessibility, Best Practices, and SEO are tied for strongest at 100;
+Performance is weakest at 98.
 
-A CSS Overview-style contrast audit (axe-core 4.14.1, WCAG AA `color-contrast`
-and AAA `color-contrast-enhanced`) found **zero contrast errors** on the home,
-login, signup, and discover pages at both 390px mobile and 1280px desktop
-widths. Pages behind sign-in were not audited; they share the same palette and
-components.
+Automated axe-core AA and AAA contrast checks of selected public and
+authenticated page states in the same local build found no reported violations,
+but some elements required manual review. These checks are not Chrome CSS
+Overview. Run CSS Overview and repeat Lighthouse against the final deployment
+before submitting; the local results do not verify the deployed site.
 
 ## Known issues and opportunities
 
