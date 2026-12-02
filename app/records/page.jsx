@@ -6,29 +6,48 @@ import Navbar from '../../components/Navbar';
 
 const EMPTY_FORM = {
   studentId: '',
-  studentName: '',
+  name: '',
   course: '',
+  grado: '',
   seccion: '',
   year: new Date().getFullYear(),
-  parcial1: '',
-  parcial2: '',
-  parcial3: '',
-  parcial4: '',
 };
 
-function parseNullableNumber(value) {
-  if (value === '' || value === null || value === undefined) return null;
-  const num = Number(value);
-  return Number.isFinite(num) ? num : null;
+function RecordSelector({ studentId, setStudentId, recordId, setRecordId }) {
+  return (
+    <>
+      <label>
+        Student ID
+        <input
+          type="text"
+          value={studentId}
+          onChange={(event) => setStudentId(event.target.value)}
+          required
+          style={{ display: 'block', width: '100%', padding: '0.5rem' }}
+        />
+      </label>
+      <label>
+        Record ID (required if the student has multiple records)
+        <input
+          type="text"
+          value={recordId}
+          onChange={(event) => setRecordId(event.target.value)}
+          style={{ display: 'block', width: '100%', padding: '0.5rem' }}
+        />
+      </label>
+    </>
+  );
 }
 
 export default function RecordsPage() {
   const [menuOpen, setMenuOpen] = useState(true);
   const [activeAction, setActiveAction] = useState('list');
+  const [selectedStudentId, setSelectedStudentId] = useState('');
   const [recordId, setRecordId] = useState('');
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [records, setRecords] = useState([]);
   const [singleRecord, setSingleRecord] = useState(null);
+  const [loadedRecordUrl, setLoadedRecordUrl] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -42,6 +61,7 @@ export default function RecordsPage() {
     setActiveAction(action);
     resetFeedback();
     setSingleRecord(null);
+    setLoadedRecordUrl('');
     if (action === 'list') {
       handleFetchAll();
     }
@@ -50,6 +70,13 @@ export default function RecordsPage() {
   function handleFormChange(e) {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function recordUrl() {
+    const path = `/api/records/${encodeURIComponent(selectedStudentId.trim())}`;
+    return recordId.trim()
+      ? `${path}?recordId=${encodeURIComponent(recordId.trim())}`
+      : path;
   }
 
   async function handleFetchAll() {
@@ -79,13 +106,14 @@ export default function RecordsPage() {
 
   async function handleGetById(e) {
     e.preventDefault();
-    if (!recordId.trim()) return;
+    if (!selectedStudentId.trim()) return;
     resetFeedback();
     setLoading(true);
     setSingleRecord(null);
+    setLoadedRecordUrl('');
     try {
       const res = await fetch(
-        `/api/records/${encodeURIComponent(recordId.trim())}`,
+        recordUrl(),
         {
           credentials: 'include',
         }
@@ -98,16 +126,14 @@ export default function RecordsPage() {
       }
       const record = payload.data || payload;
       setSingleRecord(record);
+      setLoadedRecordUrl(recordUrl());
       setFormData({
         studentId: record.studentId || '',
-        studentName: record.studentName || '',
+        name: record.name || record.studentName || '',
         course: record.course || '',
+        grado: record.grado ?? '',
         seccion: record.seccion || '',
         year: record.year || new Date().getFullYear(),
-        parcial1: record.grades?.parcial1 ?? '',
-        parcial2: record.grades?.parcial2 ?? '',
-        parcial3: record.grades?.parcial3 ?? '',
-        parcial4: record.grades?.parcial4 ?? '',
       });
       setStatusMessage('Academic record retrieved.');
     } catch (err) {
@@ -117,30 +143,36 @@ export default function RecordsPage() {
     }
   }
 
+  function buildCreateBody() {
+    return {
+      studentId: formData.studentId.trim(),
+      name: formData.name.trim(),
+      course: formData.course.trim(),
+      grado: String(formData.grado).trim(),
+      seccion: formData.seccion.trim(),
+      year: Number(formData.year),
+    };
+  }
+
+  function buildUpdateBody() {
+    return {
+      name: formData.name.trim(),
+      grado: String(formData.grado).trim(),
+      seccion: formData.seccion.trim(),
+      year: Number(formData.year),
+    };
+  }
+
   async function handleCreate(e) {
     e.preventDefault();
     resetFeedback();
     setLoading(true);
     try {
-      const body = {
-        studentId: formData.studentId.trim(),
-        studentName: formData.studentName.trim(),
-        course: formData.course.trim(),
-        seccion: formData.seccion.trim(),
-        year: Number(formData.year),
-        grades: {
-          parcial1: parseNullableNumber(formData.parcial1),
-          parcial2: parseNullableNumber(formData.parcial2),
-          parcial3: parseNullableNumber(formData.parcial3),
-          parcial4: parseNullableNumber(formData.parcial4),
-        },
-      };
-
       const res = await fetch('/api/records', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(body),
+        body: JSON.stringify(buildCreateBody()),
       });
       const payload = await res.json();
       if (!res.ok || payload.success === false) {
@@ -160,31 +192,17 @@ export default function RecordsPage() {
 
   async function handleUpdate(e) {
     e.preventDefault();
-    if (!recordId.trim()) return;
+    if (!selectedStudentId.trim()) return;
     resetFeedback();
     setLoading(true);
     try {
-      const body = {
-        studentId: formData.studentId.trim(),
-        studentName: formData.studentName.trim(),
-        course: formData.course.trim(),
-        seccion: formData.seccion.trim(),
-        year: Number(formData.year),
-        grades: {
-          parcial1: parseNullableNumber(formData.parcial1),
-          parcial2: parseNullableNumber(formData.parcial2),
-          parcial3: parseNullableNumber(formData.parcial3),
-          parcial4: parseNullableNumber(formData.parcial4),
-        },
-      };
-
       const res = await fetch(
-        `/api/records/${encodeURIComponent(recordId.trim())}`,
+        recordUrl(),
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify(body),
+          body: JSON.stringify(buildUpdateBody()),
         }
       );
       const payload = await res.json();
@@ -204,12 +222,12 @@ export default function RecordsPage() {
 
   async function handleDelete(e) {
     e.preventDefault();
-    if (!recordId.trim()) return;
+    if (!selectedStudentId.trim()) return;
     resetFeedback();
     setLoading(true);
     try {
       const res = await fetch(
-        `/api/records/${encodeURIComponent(recordId.trim())}`,
+        recordUrl(),
         {
           method: 'DELETE',
           credentials: 'include',
@@ -222,6 +240,7 @@ export default function RecordsPage() {
         );
       }
       setSingleRecord(null);
+      setSelectedStudentId('');
       setRecordId('');
       setStatusMessage(payload.message || 'Academic record archived.');
     } catch (err) {
@@ -404,6 +423,14 @@ export default function RecordsPage() {
                             padding: '0.5rem',
                           }}
                         >
+                          Grado
+                        </th>
+                        <th
+                          style={{
+                            border: '1px solid #ccc',
+                            padding: '0.5rem',
+                          }}
+                        >
                           Section
                         </th>
                         <th
@@ -450,7 +477,7 @@ export default function RecordsPage() {
                               padding: '0.5rem',
                             }}
                           >
-                            {rec.studentName}
+                            {rec.name || rec.studentName}
                           </td>
                           <td
                             style={{
@@ -459,6 +486,14 @@ export default function RecordsPage() {
                             }}
                           >
                             {rec.course}
+                          </td>
+                          <td
+                            style={{
+                              border: '1px solid #ccc',
+                              padding: '0.5rem',
+                            }}
+                          >
+                            {rec.grado ?? '-'}
                           </td>
                           <td
                             style={{
@@ -506,16 +541,12 @@ export default function RecordsPage() {
               onSubmit={handleGetById}
               style={{ display: 'grid', gap: '0.75rem', maxWidth: '480px' }}
             >
-              <label>
-                Record ID (`_id`)
-                <input
-                  type="text"
-                  value={recordId}
-                  onChange={(e) => setRecordId(e.target.value)}
-                  required
-                  style={{ display: 'block', width: '100%', padding: '0.5rem' }}
-                />
-              </label>
+              <RecordSelector
+                studentId={selectedStudentId}
+                setStudentId={setSelectedStudentId}
+                recordId={recordId}
+                setRecordId={setRecordId}
+              />
               <button type="submit" disabled={loading}>
                 {loading ? 'Searching...' : 'Fetch Record'}
               </button>
@@ -531,29 +562,20 @@ export default function RecordsPage() {
               {activeAction === 'update' && (
                 <div
                   style={{
-                    display: 'flex',
+                    display: 'grid',
                     gap: '0.5rem',
-                    alignItems: 'flex-end',
                   }}
                 >
-                  <label style={{ flex: 1 }}>
-                    Record ID (`_id`)
-                    <input
-                      type="text"
-                      value={recordId}
-                      onChange={(e) => setRecordId(e.target.value)}
-                      required
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        padding: '0.5rem',
-                      }}
-                    />
-                  </label>
+                  <RecordSelector
+                    studentId={selectedStudentId}
+                    setStudentId={setSelectedStudentId}
+                    recordId={recordId}
+                    setRecordId={setRecordId}
+                  />
                   <button
                     type="button"
                     onClick={handleGetById}
-                    disabled={loading || !recordId.trim()}
+                    disabled={loading || !selectedStudentId.trim()}
                   >
                     Load Existing
                   </button>
@@ -567,7 +589,8 @@ export default function RecordsPage() {
                   name="studentId"
                   value={formData.studentId}
                   onChange={handleFormChange}
-                  required
+                  disabled={activeAction === 'update'}
+                  required={activeAction === 'create'}
                   style={{ display: 'block', width: '100%', padding: '0.5rem' }}
                 />
               </label>
@@ -576,8 +599,8 @@ export default function RecordsPage() {
                 Student Name
                 <input
                   type="text"
-                  name="studentName"
-                  value={formData.studentName}
+                  name="name"
+                  value={formData.name}
                   onChange={handleFormChange}
                   required
                   style={{ display: 'block', width: '100%', padding: '0.5rem' }}
@@ -591,6 +614,20 @@ export default function RecordsPage() {
                   name="course"
                   value={formData.course}
                   onChange={handleFormChange}
+                  disabled={activeAction === 'update'}
+                  required={activeAction === 'create'}
+                  style={{ display: 'block', width: '100%', padding: '0.5rem' }}
+                />
+              </label>
+
+              <label>
+                Grado (`grado`)
+                <input
+                  type="text"
+                  name="grado"
+                  value={formData.grado}
+                  onChange={handleFormChange}
+                  placeholder="e.g., 10, 11"
                   required
                   style={{ display: 'block', width: '100%', padding: '0.5rem' }}
                 />
@@ -620,37 +657,14 @@ export default function RecordsPage() {
                 />
               </label>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4, 1fr)',
-                  gap: '0.5rem',
-                }}
+              <button
+                type="submit"
+                disabled={
+                  loading ||
+                  (activeAction === 'update' &&
+                    (!loadedRecordUrl || loadedRecordUrl !== recordUrl()))
+                }
               >
-                {['parcial1', 'parcial2', 'parcial3', 'parcial4'].map(
-                  (field) => (
-                    <label key={field}>
-                      {field.toUpperCase()}
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        max="100"
-                        name={field}
-                        value={formData[field]}
-                        onChange={handleFormChange}
-                        style={{
-                          display: 'block',
-                          width: '100%',
-                          padding: '0.5rem',
-                        }}
-                      />
-                    </label>
-                  )
-                )}
-              </div>
-
-              <button type="submit" disabled={loading}>
                 {loading
                   ? 'Saving...'
                   : activeAction === 'create'
@@ -666,16 +680,12 @@ export default function RecordsPage() {
               onSubmit={handleDelete}
               style={{ display: 'grid', gap: '0.75rem', maxWidth: '480px' }}
             >
-              <label>
-                Record ID (`_id`) to Archive
-                <input
-                  type="text"
-                  value={recordId}
-                  onChange={(e) => setRecordId(e.target.value)}
-                  required
-                  style={{ display: 'block', width: '100%', padding: '0.5rem' }}
-                />
-              </label>
+              <RecordSelector
+                studentId={selectedStudentId}
+                setStudentId={setSelectedStudentId}
+                recordId={recordId}
+                setRecordId={setRecordId}
+              />
               <button
                 type="submit"
                 disabled={loading}

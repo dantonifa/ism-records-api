@@ -1,8 +1,12 @@
-const GradeSubmission = require('../models/GradeSubmission');
+import GradeSubmission from '../models/GradeSubmission.js';
 
-async function submitGradeSubmission(submission) {
+export async function submitGradeSubmission(submission) {
   const record = new GradeSubmission(submission);
   return record.save();
 }
 
-module.exports = { submitGradeSubmission };
+const gradeSubmissionController = {
+  submitGradeSubmission,
+};
+
+export default gradeSubmissionController;

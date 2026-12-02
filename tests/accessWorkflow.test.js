@@ -17,6 +17,9 @@ test('access requires an active account with a current allowed role', async () =
   );
   assert.equal((await authorize(['staff'])).response.status, 401);
   assert.equal(connections, 0);
+  session = { user: { id: 'admin', role: 'admin' } };
+  assert.equal((await authorize(['admin'])).response.status, 403);
+  assert.equal(connections, 0);
   session = { user: { id, role: 'admin' } };
   assert.equal((await authorize(['admin'])).response.status, 403);
   assert.equal((await authorize(['staff'])).user, account);

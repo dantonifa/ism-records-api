@@ -9,7 +9,7 @@ const updateSchema = z
     userId: z.string(),
     role: z.enum(['admin', 'staff', 'teacher']),
     isActive: z.boolean(),
-    teacherId: z.string().optional(),
+    teacherId: z.string().nullable().optional(),
   })
   .strict();
 

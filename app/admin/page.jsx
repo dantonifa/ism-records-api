@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import '../students/students.css';
 
@@ -9,45 +9,75 @@ export default function AdminPage() {
   const [teachers, setTeachers] = useState([]);
   const [assignments, setAssignments] = useState([]);
   const [message, setMessage] = useState('');
+  const [isError, setIsError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const statusRef = useRef(null);
 
-  async function load() {
+  const showStatus = useCallback((text, error = false) => {
+    setIsError(error);
+    setMessage(text);
+    requestAnimationFrame(() => {
+      statusRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }, []);
+
+  const load = useCallback(async () => {
     try {
       const responses = await Promise.all([
-        fetch('/api/admin/users'),
-        fetch('/api/admin/teachers'),
-        fetch('/api/admin/assignments'),
+        fetch('/api/admin/users', { credentials: 'include' }),
+        fetch('/api/admin/teachers', { credentials: 'include' }),
+        fetch('/api/admin/assignments', { credentials: 'include' }),
       ]);
       const results = await Promise.all(
         responses.map((response) => response.json())
       );
-      if (responses.some((response) => !response.ok))
-        throw new Error('Unable to load administration data');
+      if (responses.some((response) => !response.ok)) {
+        const failed = results.find((r) => r?.message || r?.error);
+        throw new Error(
+          failed?.message || failed?.error || 'Unable to load administration data.'
+        );
+      }
+      if (results.some((result) => !Array.isArray(result?.data))) {
+        throw new Error('Invalid administration data received.');
+      }
       setUsers(results[0].data);
       setTeachers(results[1].data);
       setAssignments(results[2].data);
+      return true;
     } catch (error) {
-      setMessage(error.message);
+      showStatus(error.message || 'Unable to load administration data.', true);
+      return false;
     }
-  }
+  }, [showStatus]);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
-  async function send(url, method, data) {
+  async function send(url, method, data, successText = 'Saved successfully.') {
+    setSaving(true);
     setMessage('');
+    setIsError(false);
     try {
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        ...(data ? { body: JSON.stringify(data) } : {}),
+        credentials: 'include',
+        ...(data !== undefined ? { body: JSON.stringify(data) } : {}),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Request failed');
-      setMessage('Saved successfully.');
-      await load();
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || result.error || `Request failed (${response.status}).`
+        );
+      }
+      if (await load()) {
+        showStatus(result.message || successText, false);
+      }
     } catch (error) {
-      setMessage(error.message);
+      showStatus(error.message || 'Request failed.', true);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -57,26 +87,46 @@ export default function AdminPage() {
         Back to home
       </Link>
       <h1>Administration</h1>
-      <p role="status" className="student-status">
-        {message}
-      </p>
+
+      {message && (
+        <p
+          ref={statusRef}
+          role={isError ? 'alert' : 'status'}
+          className="student-status"
+          style={{
+            padding: '0.75rem 1rem',
+            borderRadius: '6px',
+            fontWeight: 600,
+            backgroundColor: isError ? '#ffebee' : '#e8f5e9',
+            color: isError ? '#b71c1c' : '#1b5e20',
+            border: `1px solid ${isError ? '#ef9a9a' : '#a5d6a7'}`,
+          }}
+        >
+          {message}
+        </p>
+      )}
+
       <section className="student-panel">
         <h2>Accounts</h2>
         {users.map((user) => (
           <form
             className="student-form"
-            key={user._id}
+            key={`${user._id}-${user.role}-${String(user.isActive)}-${user.teacherId || ''}`}
             onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
-              send('/api/admin/users', 'PATCH', {
-                userId: user._id,
-                role: form.get('role'),
-                isActive: form.get('isActive') === 'on',
-                ...(form.get('teacherId')
-                  ? { teacherId: form.get('teacherId') }
-                  : {}),
-              });
+              const selectedTeacher = String(form.get('teacherId') || '').trim();
+              send(
+                '/api/admin/users',
+                'PATCH',
+                {
+                  userId: user._id,
+                  role: form.get('role'),
+                  isActive: form.get('isActive') === 'on',
+                  teacherId: selectedTeacher || null,
+                },
+                `Saved account for ${user.name} (${user.email}).`
+              );
             }}
           >
             <p>
@@ -107,16 +157,19 @@ export default function AdminPage() {
               <input
                 name="isActive"
                 type="checkbox"
-                defaultChecked={user.isActive}
+                defaultChecked={Boolean(user.isActive)}
               />{' '}
               Approved
             </label>
             <div>
-              <button type="submit">Save account</button>
+              <button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save account'}
+              </button>
             </div>
           </form>
         ))}
       </section>
+
       <section className="student-panel">
         <h2>Add teacher record</h2>
         <form
@@ -124,7 +177,12 @@ export default function AdminPage() {
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            send('/api/admin/teachers', 'POST', Object.fromEntries(form));
+            send(
+              '/api/admin/teachers',
+              'POST',
+              Object.fromEntries(form),
+              'Teacher record added.'
+            );
           }}
         >
           <div className="student-form-grid">
@@ -142,10 +200,13 @@ export default function AdminPage() {
             </label>
           </div>
           <div>
-            <button type="submit">Add teacher</button>
+            <button type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Add teacher'}
+            </button>
           </div>
         </form>
       </section>
+
       <section className="student-panel">
         <h2>Assign a class</h2>
         <p>Enter existing active student IDs separated by commas.</p>
@@ -154,16 +215,21 @@ export default function AdminPage() {
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            send('/api/admin/assignments', 'PUT', {
-              teacherId: form.get('teacherId'),
-              subjectId: form.get('subjectId'),
-              courseSection: form.get('courseSection'),
-              year: Number(form.get('year')),
-              studentIds: String(form.get('studentIds'))
-                .split(',')
-                .map((id) => id.trim())
-                .filter(Boolean),
-            });
+            send(
+              '/api/admin/assignments',
+              'PUT',
+              {
+                teacherId: form.get('teacherId'),
+                subjectId: form.get('subjectId'),
+                courseSection: form.get('courseSection'),
+                year: Number(form.get('year')),
+                studentIds: String(form.get('studentIds'))
+                  .split(',')
+                  .map((id) => id.trim())
+                  .filter(Boolean),
+              },
+              'Assignment saved.'
+            );
           }}
         >
           <div className="student-form-grid">
@@ -193,7 +259,9 @@ export default function AdminPage() {
             Student IDs <textarea name="studentIds" required />
           </label>
           <div>
-            <button type="submit">Save assignment</button>
+            <button type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Save assignment'}
+            </button>
           </div>
         </form>
         {assignments.map((item) => (
@@ -203,10 +271,13 @@ export default function AdminPage() {
             — {item.subjectId}, {item.courseSection}, {item.year}{' '}
             <button
               type="button"
+              disabled={saving}
               onClick={() =>
                 send(
                   `/api/admin/assignments?id=${encodeURIComponent(item._id)}`,
-                  'DELETE'
+                  'DELETE',
+                  undefined,
+                  'Assignment removed.'
                 )
               }
             >
