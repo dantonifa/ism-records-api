@@ -4,8 +4,69 @@ import { useState } from 'react';
 import Link from 'next/link';
 import SignOutButton from './SignOutButton';
 
+interface NavItem {
+  label: string;
+  href: string;
+  external: boolean;
+}
+
+interface MenuGroup {
+  id: string;
+  label: string;
+  items: NavItem[];
+}
+
+const MENU_GROUPS: MenuGroup[] = [
+  {
+    id: 'school',
+    label: 'SCHOOL',
+    items: [
+      { label: 'Discover', href: '/discover.html', external: true },
+      { label: 'Register', href: '/register.html', external: true },
+    ],
+  },
+  {
+    id: 'academics',
+    label: 'ACADEMICS',
+    items: [
+      { label: 'Students', href: '/students', external: false },
+      { label: 'Courses', href: '/courses', external: false },
+      { label: 'Enrollments', href: '/enrollments', external: false },
+    ],
+  },
+  {
+    id: 'grades-records',
+    label: 'GRADES & RECORDS',
+    items: [
+      { label: 'Records', href: '/records.html', external: true },
+      { label: 'Grades', href: '/grades/entry', external: false },
+      { label: 'Review Grades', href: '/grades/review', external: false },
+    ],
+  },
+  {
+    id: 'account',
+    label: 'ACCOUNT',
+    items: [
+      { label: 'Sign In', href: '/login', external: false },
+      { label: 'Request Account', href: '/signup', external: false },
+      { label: 'Account', href: '/account', external: false },
+      { label: 'Admin', href: '/admin', external: false },
+    ],
+  },
+];
+
 export default function HomeNavigation() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean>(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+
+  const toggleGroup = (groupId: string) => {
+    setOpenGroup((prev) => (prev === groupId ? null : groupId));
+  };
+
+  const closeAll = () => {
+    setOpen(false);
+    setOpenGroup(null);
+  };
 
   return (
     <>
@@ -25,44 +86,45 @@ export default function HomeNavigation() {
       >
         <ul>
           <li>
-            <Link href="/">HOME</Link>
+            <Link href="/" onClick={closeAll}>
+              HOME
+            </Link>
           </li>
-          <li>
-            <a href="/discover.html">DISCOVER</a>
-          </li>
-          <li>
-            <a href="/register.html">REGISTER</a>
-          </li>
-          <li>
-            <a href="/records.html">RECORDS</a>
-          </li>
-          <li>
-            <Link href="/students">STUDENTS</Link>
-          </li>
-          <li>
-            <Link href="/courses">COURSES</Link>
-          </li>
-          <li>
-            <Link href="/enrollments">ENROLLMENTS</Link>
-          </li>
-          <li>
-            <Link href="/login">SIGN IN</Link>
-          </li>
-          <li>
-            <Link href="/signup">REQUEST ACCOUNT</Link>
-          </li>
-          <li>
-            <Link href="/grades/entry">GRADES</Link>
-          </li>
-          <li>
-            <Link href="/grades/review">REVIEW GRADES</Link>
-          </li>
-          <li>
-            <Link href="/account">ACCOUNT</Link>
-          </li>
-          <li>
-            <Link href="/admin">ADMIN</Link>
-          </li>
+
+          {MENU_GROUPS.map((group) => {
+            const isExpanded = openGroup === group.id;
+
+            return (
+              <li key={group.id} className={isExpanded ? 'is-open' : ''}>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => toggleGroup(group.id)}
+                >
+                  {group.label} {isExpanded ? '▴' : '▾'}
+                </button>
+
+                {isExpanded && (
+                  <ul className="dropdown-menu">
+                    {group.items.map((item) => (
+                      <li key={`${item.href}-${item.label}`}>
+                        {item.external ? (
+                          <a href={item.href} onClick={closeAll}>
+                            {item.label}
+                          </a>
+                        ) : (
+                          <Link href={item.href} onClick={closeAll}>
+                            {item.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+
           <li>
             <SignOutButton />
           </li>

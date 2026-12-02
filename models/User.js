@@ -1,5 +1,6 @@
-﻿import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
+﻿// models/User.js
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
   {
@@ -26,18 +27,19 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['admin', 'teacher', 'staff'],
-      default: 'staff',
+      enum: ["admin", "teacher", "staff"],
+      default: "staff",
       required: true,
     },
     isActive: {
+      // Newly registered accounts start inactive until approved or activated.
       type: Boolean,
       default: false,
       required: true,
     },
     teacherId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Teacher',
+      ref: "Teacher",
     },
   },
   {
@@ -45,8 +47,13 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre('save', async function () {
-  if (!this.isModified('password')) {
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) {
+    return;
+  }
+
+  // Avoid double-hashing if a bcrypt hash was already assigned.
+  if (/^\$2[aby]\$\d{2}\$/.test(this.password)) {
     return;
   }
 
@@ -54,9 +61,12 @@ userSchema.pre('save', async function () {
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
+  if (!this.password || !candidatePassword) {
+    return false;
+  }
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-const User = mongoose.models.User || mongoose.model('User', userSchema);
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 
 export default User;

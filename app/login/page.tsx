@@ -1,31 +1,48 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { signIn } from 'next-auth/react';
 import '../students/students.css';
 
 export default function LoginPage() {
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+
     setMessage('');
+    setSubmitting(true);
+
     const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') ?? '')
+      .trim()
+      .toLowerCase();
+    const password = String(form.get('password') ?? '');
+
     try {
-      const result = await signIn('credentials', {
-        email: form.get('email'),
-        password: form.get('password'),
-        redirect: false,
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email, password }),
       });
-      if (!result?.ok || result.error) {
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
         setMessage(
-          'Sign-in failed. Check your details and confirm your account is approved.'
+          data?.error ||
+            'Sign-in failed. Check your details and confirm your account is approved.'
         );
-      } else {
-        window.location.assign('/');
+        setSubmitting(false);
+        return;
       }
+
+      window.location.assign('/');
     } catch {
       setMessage('Unable to sign in. Please try again.');
+      setSubmitting(false);
     }
   }
 
@@ -34,20 +51,29 @@ export default function LoginPage() {
       <section className="student-panel">
         <h1>Sign in</h1>
         <form className="student-form" onSubmit={submit}>
-          <label className="student-field">
+          <label className="student-field" htmlFor="login-email">
             Email
-            <input name="email" type="email" required autoComplete="email" />
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+            />
           </label>
-          <label className="student-field">
+          <label className="student-field" htmlFor="login-password">
             Password
             <input
+              id="login-password"
               name="password"
               type="password"
               required
               autoComplete="current-password"
             />
           </label>
-          <button type="submit">Sign in</button>
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Sign in'}
+          </button>
         </form>
         <p role="status" className="student-status student-field-error">
           {message}
