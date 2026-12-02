@@ -7,6 +7,8 @@ and academic history.
 
 The repository includes a Next.js app, MongoDB models, and an older Express
 server with static pages under `public/`.
+The home page displays the total number of registered accounts, including
+accounts awaiting approval; it shows "Unavailable" if the count cannot be read.
 
 ## Team members
 
@@ -37,6 +39,9 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000). Set `MONGODB_URI` and
 `AUTH_SECRET` in a local environment file and in the deployment environment.
 Obtain both securely; do not commit credentials or tokens.
+When running a production build outside Vercel, also set `AUTH_URL` to the
+application's public origin (for example, `http://localhost:3000` for a local
+production run) so Auth.js can verify the host.
 
 ## Deployment
 
@@ -183,7 +188,12 @@ The workflow keeps submitted grades pending until an authorized reviewer
 approves them.
 
 Before a demo, configure the deployment and provision approved demo accounts
-for the roles being demonstrated. Use fictional student information and share
+for the roles being demonstrated. Run `npm run seed:demo` with `MONGODB_URI`
+and a `DEMO_PASSWORD` environment variable (8-72 characters, never committed)
+to create fictional demo accounts — administrator, staff, and an assigned
+teacher — plus sample students, courses, enrollments, and an academic record.
+The script keeps existing data and can be run repeatedly.
+Use fictional student information and share
 temporary credentials securely with the grader; do not put credentials in the
 repository. Tell the grader the application uses Auth.js v5 and provide the
 deployment URL and role-specific steps needed to access the demo.

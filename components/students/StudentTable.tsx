@@ -1,6 +1,12 @@
-import type { Student } from "../../types/records";
+import type { Student } from '../../types/records';
 
-export default function StudentTable({ students, canManage }: { students: Student[]; canManage: boolean }) {
+export default function StudentTable({
+  students,
+  canManage,
+}: {
+  students: Student[];
+  canManage: boolean;
+}) {
   return (
     <div className="student-table-wrap">
       <table className="student-table">
@@ -27,7 +33,10 @@ export default function StudentTable({ students, canManage }: { students: Studen
               <td>
                 <a href={`/students/${student.studentId}`}>View</a>
                 {canManage && (
-                  <>{" · "}<a href={`/students/${student.studentId}/edit`}>Edit</a></>
+                  <>
+                    {' · '}
+                    <a href={`/students/${student.studentId}/edit`}>Edit</a>
+                  </>
                 )}
               </td>
             </tr>

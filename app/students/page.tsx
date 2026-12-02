@@ -1,42 +1,42 @@
-"use client";
+'use client';
 
-import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
-import "./students.css";
-import SearchFilter from "../../components/students/SearchFilter";
-import StudentTable from "../../components/students/StudentTable";
+import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import './students.css';
+import SearchFilter from '../../components/students/SearchFilter';
+import StudentTable from '../../components/students/StudentTable';
 import {
   EmptyState,
   ErrorMessage,
   LoadingState,
-} from "../../components/students/Feedback";
-import { studentRequest } from "../../lib/studentApi";
-import type { Student } from "../../types/records";
+} from '../../components/students/Feedback';
+import { studentRequest } from '../../lib/studentApi';
+import type { Student } from '../../types/records';
 
 export default function StudentsPage() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [canManage, setCanManage] = useState(false);
   const [canCreate, setCanCreate] = useState(false);
 
-  async function loadStudents(searchValue = "") {
+  async function loadStudents(searchValue = '') {
     setLoading(true);
-    setError("");
+    setError('');
 
-    const params = new URLSearchParams({ status: "active" });
+    const params = new URLSearchParams({ status: 'active' });
     if (searchValue.trim()) {
-      params.set("q", searchValue.trim());
+      params.set('q', searchValue.trim());
     }
 
     const { response, payload } = await studentRequest<Student[]>(
-      `/api/students?${params.toString()}`,
+      `/api/students?${params.toString()}`
     );
 
     if (!response.ok || !payload.success) {
       setStudents([]);
-      setError(payload.message || "Unable to load students.");
+      setError(payload.message || 'Unable to load students.');
       setLoading(false);
       return;
     }

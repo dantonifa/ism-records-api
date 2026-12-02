@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import '../students/students.css';
 
 export default function LoginPage() {
   const [message, setMessage] = useState('');
@@ -30,7 +31,10 @@ export default function LoginPage() {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        setMessage(data?.error || 'Sign-in failed.');
+        setMessage(
+          data?.error ||
+            'Sign-in failed. Check your details and confirm your account is approved.'
+        );
         setSubmitting(false);
         return;
       }
@@ -43,37 +47,41 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Sign in</h1>
-      <form onSubmit={submit}>
-        <label htmlFor="login-email">
-          Email
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-          />
-        </label>
-        <label htmlFor="login-password">
-          Password
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-          />
-        </label>
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Signing in...' : 'Sign in'}
-        </button>
-      </form>
-      <p role="status">{message}</p>
-      <p>
-        <a href="/signup">Request an account</a>
-      </p>
+    <main className="student-page student-page-narrow">
+      <section className="student-panel">
+        <h1>Sign in</h1>
+        <form className="student-form" onSubmit={submit}>
+          <label className="student-field" htmlFor="login-email">
+            Email
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+            />
+          </label>
+          <label className="student-field" htmlFor="login-password">
+            Password
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+            />
+          </label>
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Sign in'}
+          </button>
+        </form>
+        <p role="status" className="student-status student-field-error">
+          {message}
+        </p>
+        <p>
+          <a href="/signup">Request an account</a>
+        </p>
+      </section>
     </main>
   );
 }

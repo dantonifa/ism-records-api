@@ -1,4 +1,4 @@
-import type { FormEventHandler } from "react";
+import type { FormEventHandler } from 'react';
 
 interface SearchFilterProps {
   query: string;
@@ -11,7 +11,7 @@ export default function SearchFilter({
   query,
   onQueryChange,
   onSubmit,
-  placeholder = "Search by student ID or name",
+  placeholder = 'Search by student ID or name',
 }: SearchFilterProps) {
   return (
     <form className="student-search" onSubmit={onSubmit}>

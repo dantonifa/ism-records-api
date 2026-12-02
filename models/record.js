@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
 const recordSchema = new mongoose.Schema(
   {
@@ -14,12 +14,15 @@ const recordSchema = new mongoose.Schema(
     grado: { type: String, required: true },
     seccion: { type: String, required: true },
     year: { type: Number, required: true },
-    status: { type: String, enum: ["active", "archived"], default: "active" },
+    status: { type: String, enum: ['active', 'archived'], default: 'active' },
   },
-  { versionKey: false },
+  { versionKey: false }
 ); // 👈 disables __v
 
-recordSchema.index({ studentId: 1, course: 1, seccion: 1, year: 1 }, { unique: true });
+recordSchema.index(
+  { studentId: 1, course: 1, seccion: 1, year: 1 },
+  { unique: true }
+);
 
 module.exports =
-  mongoose.models.Record || mongoose.model("Record", recordSchema);
+  mongoose.models.Record || mongoose.model('Record', recordSchema);

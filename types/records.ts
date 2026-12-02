@@ -1,4 +1,4 @@
-export type RecordStatus = "active" | "archived";
+export type RecordStatus = 'active' | 'archived';
 
 export interface Student {
   _id: string;
@@ -22,8 +22,11 @@ export interface Course {
 export interface Enrollment {
   _id: string;
   status: RecordStatus;
-  student: Pick<Student, "studentId" | "firstName" | "lastName" | "status"> | null;
-  course: Pick<Course, "code" | "name" | "status"> | null;
+  student: Pick<
+    Student,
+    'studentId' | 'firstName' | 'lastName' | 'status'
+  > | null;
+  course: Pick<Course, 'code' | 'name' | 'status'> | null;
 }
 
 export interface ApiResponse<T> {

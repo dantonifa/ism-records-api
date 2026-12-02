@@ -1,7 +1,11 @@
-"use client";
+'use client';
 
-import { signOut } from "next-auth/react";
+import { signOut } from 'next-auth/react';
 
 export default function SignOutButton() {
-  return <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>Sign out</button>;
+  return (
+    <button type="button" onClick={() => signOut({ callbackUrl: '/' })}>
+      Sign out
+    </button>
+  );
 }

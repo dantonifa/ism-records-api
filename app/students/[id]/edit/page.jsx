@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import "../../students.css";
-import StudentForm from "../../../../components/students/StudentForm";
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import '../../students.css';
+import StudentForm from '../../../../components/students/StudentForm';
 import {
   ErrorMessage,
   LoadingState,
-} from "../../../../components/students/Feedback";
-import { studentRequest } from "../../../../lib/studentApi";
+} from '../../../../components/students/Feedback';
+import { studentRequest } from '../../../../lib/studentApi';
 
 export default function EditStudentPage() {
   const params = useParams();
   const studentId = params?.id;
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   useEffect(() => {
     async function loadStudent() {
@@ -25,18 +25,18 @@ export default function EditStudentPage() {
 
       setLoading(true);
       const { response, payload } = await studentRequest(
-        `/api/students/${encodeURIComponent(studentId)}`,
+        `/api/students/${encodeURIComponent(studentId)}`
       );
 
       if (!response.ok || !payload.success) {
-        setError(payload.message || "Student profile not found.");
+        setError(payload.message || 'Student profile not found.');
         setStudent(null);
         setLoading(false);
         return;
       }
 
       if (!payload.canManage) {
-        setError("Administrator access is required to edit student profiles.");
+        setError('Administrator access is required to edit student profiles.');
         setStudent(null);
         setLoading(false);
         return;
@@ -53,28 +53,28 @@ export default function EditStudentPage() {
     const { response, payload: body } = await studentRequest(
       `/api/students/${encodeURIComponent(studentId)}`,
       {
-        method: "PATCH",
+        method: 'PATCH',
         body: JSON.stringify(payload),
-      },
+      }
     );
 
     if (!response.ok || !body.success) {
       return {
         ok: false,
-        message: body.message || "Unable to update student profile.",
+        message: body.message || 'Unable to update student profile.',
       };
     }
 
     setStudent(body.data);
     return {
       ok: true,
-      message: body.message || "Student profile updated successfully.",
+      message: body.message || 'Student profile updated successfully.',
     };
   }
 
   return (
     <main className="student-page">
-      <a className="student-back" href={`/students/${studentId || ""}`}>
+      <a className="student-back" href={`/students/${studentId || ''}`}>
         Back to profile
       </a>
 
@@ -96,7 +96,7 @@ export default function EditStudentPage() {
               firstName: student.firstName,
               lastName: student.lastName,
               email: student.email,
-              phone: student.phone || "",
+              phone: student.phone || '',
               gradeLevel: student.gradeLevel,
               section: student.section,
               year: String(student.year),
