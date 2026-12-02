@@ -1,11 +1,14 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import ConfirmDialog from "../../../components/students/ConfirmDialog";
-import { ErrorMessage, LoadingState } from "../../../components/students/Feedback";
-import { courseRequest } from "../../../lib/courseApi";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import ConfirmDialog from '../../../components/students/ConfirmDialog';
+import {
+  ErrorMessage,
+  LoadingState,
+} from '../../../components/students/Feedback';
+import { courseRequest } from '../../../lib/courseApi';
 
 export default function CourseDetailPage() {
   const { id } = useParams();
@@ -13,18 +16,20 @@ export default function CourseDetailPage() {
   const [course, setCourse] = useState(null);
   const [canManage, setCanManage] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     async function load() {
       try {
-        const result = await courseRequest(`/api/courses/${encodeURIComponent(id)}`);
+        const result = await courseRequest(
+          `/api/courses/${encodeURIComponent(id)}`
+        );
         setCourse(result.data);
         setCanManage(result.canManage);
       } catch (loadError) {
-        setError(loadError.message || "Unable to load course.");
+        setError(loadError.message || 'Unable to load course.');
       } finally {
         setLoading(false);
       }
@@ -34,12 +39,14 @@ export default function CourseDetailPage() {
 
   async function archive() {
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      await courseRequest(`/api/courses/${encodeURIComponent(id)}`, { method: "DELETE" });
-      router.push("/courses");
+      await courseRequest(`/api/courses/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      router.push('/courses');
     } catch (archiveError) {
-      setError(archiveError.message || "Unable to archive course.");
+      setError(archiveError.message || 'Unable to archive course.');
       setConfirmOpen(false);
     } finally {
       setBusy(false);
@@ -48,7 +55,9 @@ export default function CourseDetailPage() {
 
   return (
     <main className="student-page">
-      <Link className="student-back" href="/courses">Back to courses</Link>
+      <Link className="student-back" href="/courses">
+        Back to courses
+      </Link>
       <section className="student-panel">
         <ErrorMessage message={error} />
         {loading && <LoadingState message="Loading course..." />}
@@ -57,11 +66,17 @@ export default function CourseDetailPage() {
             <h1>{course.name}</h1>
             <p>Course code: {course.code}</p>
             <p>Status: {course.status}</p>
-            <p>{course.description || "No description provided."}</p>
+            <p>{course.description || 'No description provided.'}</p>
             {canManage && (
               <div className="student-actions">
                 <Link href={`/courses/${course._id}/edit`}>Edit</Link>
-                <button type="button" className="student-danger" onClick={() => setConfirmOpen(true)}>Archive</button>
+                <button
+                  type="button"
+                  className="student-danger"
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  Archive
+                </button>
               </div>
             )}
           </>

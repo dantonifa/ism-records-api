@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import "../students/students.css";
 
 interface RegistrationResponse {
   success: boolean;
@@ -44,20 +45,26 @@ export default function SignupPage() {
   return (
     <>
       <SiteHeader />
-      <main className="site-main">
-        <section className="auth-panel">
+      <main className="student-page student-page-narrow">
+        <section className="student-panel">
           <h1>Request an account</h1>
           <p>An administrator must approve your account before you can sign in.</p>
-          <form className="auth-form" onSubmit={submit}>
-            <label>
+          <form className="student-form" onSubmit={submit}>
+            <label className="student-field">
               Name
-              <input name="name" required minLength={2} maxLength={100} autoComplete="name" />
+              <input
+                name="name"
+                required
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
+              />
             </label>
-            <label>
+            <label className="student-field">
               Email
               <input name="email" type="email" required autoComplete="email" />
             </label>
-            <label>
+            <label className="student-field">
               Password
               <input
                 name="password"
@@ -69,7 +76,9 @@ export default function SignupPage() {
             </label>
             <button type="submit">Request account</button>
           </form>
-          <p role="status">{message}</p>
+          <p role="status" className="student-status">
+            {message}
+          </p>
           <p>
             <Link href="/login">Sign in</Link>
           </p>

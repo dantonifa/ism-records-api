@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
@@ -60,10 +60,9 @@ export default function Navbar() {
   const role = status === "authenticated" ? session?.user?.role : null;
   const userName = status === "authenticated" ? session?.user?.name : null;
 
-  const [openDropdown, setOpenDropdown] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef(null);
-  const triggerRefs = useRef({});
+  const [openGroupId, setOpenGroupId] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const visibleGroups = useMemo(
     () =>
@@ -75,78 +74,77 @@ export default function Navbar() {
   );
 
   useEffect(() => {
-    setOpenDropdown(null);
+    setOpenGroupId(null);
     setMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    function handleClickOutside(event) {
+    function handleOutsideClick(event) {
       if (navRef.current && !navRef.current.contains(event.target)) {
-        setOpenDropdown(null);
+        setOpenGroupId(null);
         setMobileMenuOpen(false);
       }
     }
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
-        const previousOpen = openDropdown;
-        setOpenDropdown(null);
+        setOpenGroupId(null);
         setMobileMenuOpen(false);
-        if (previousOpen && triggerRefs.current[previousOpen]) {
-          triggerRefs.current[previousOpen].focus();
-        }
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [openDropdown]);
+  }, []);
+
+  function handleToggleGroup(groupId) {
+    setOpenGroupId((prev) => (prev === groupId ? null : groupId));
+  }
+
+  function handleCloseAll() {
+    setOpenGroupId(null);
+    setMobileMenuOpen(false);
+  }
 
   async function handleSignOut() {
-    setOpenDropdown(null);
-    setMobileMenuOpen(false);
+    handleCloseAll();
     await signOut({ callbackUrl: "/" });
   }
 
   return (
-    <nav
-      ref={navRef}
-      className="ism-navbar"
-      aria-label="Primary Navigation"
-    >
+    <nav ref={navRef} className="ism-navbar" aria-label="Primary navigation">
       <button
         type="button"
         className="ism-mobile-toggle"
         aria-expanded={mobileMenuOpen}
-        aria-controls="ism-nav-list"
+        aria-controls="ism-primary-nav-list"
         aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
         onClick={() => setMobileMenuOpen((prev) => !prev)}
       >
-        <span className="ism-hamburger-icon" aria-hidden="true">
-          {mobileMenuOpen ? "✕" : "☰"}
-        </span>
+        {mobileMenuOpen ? "✕" : "☰"}
       </button>
 
       <ul
-        id="ism-nav-list"
-        className={`ism-nav-list ${mobileMenuOpen ? "is-open" : ""}`}
+        id="ism-primary-nav-list"
+        className={`ism-nav-list${mobileMenuOpen ? " is-open" : ""}`}
       >
         <li className="ism-nav-item">
           <Link
             href="/"
-            className={`ism-nav-link ${pathname === "/" ? "is-active" : ""}`}
+            className={`ism-nav-link${pathname === "/" ? " is-active" : ""}`}
             aria-current={pathname === "/" ? "page" : undefined}
+            onClick={handleCloseAll}
           >
             HOME
           </Link>
         </li>
 
         {visibleGroups.map((group) => {
-          const isOpen = openDropdown === group.id;
+          const isOpen = openGroupId === group.id;
           const hasActiveChild = group.items.some(
             (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
           );
@@ -154,24 +152,21 @@ export default function Navbar() {
           return (
             <li
               key={group.id}
-              className={`ism-dropdown ism-nav-item ${isOpen ? "is-open" : ""}`}
+              className={`ism-nav-item ism-dropdown${isOpen ? " is-open" : ""}`}
               onMouseEnter={() => {
-                if (window.innerWidth >= 768) setOpenDropdown(group.id);
+                if (window.innerWidth >= 768) setOpenGroupId(group.id);
               }}
               onMouseLeave={() => {
-                if (window.innerWidth >= 768) setOpenDropdown(null);
+                if (window.innerWidth >= 768) setOpenGroupId(null);
               }}
             >
               <button
-                ref={(el) => {
-                  triggerRefs.current[group.id] = el;
-                }}
                 type="button"
-                className={`ism-dropdown-trigger ${hasActiveChild ? "is-active" : ""}`}
+                className={`ism-dropdown-trigger${hasActiveChild ? " is-active" : ""}`}
                 aria-expanded={isOpen}
                 aria-haspopup="true"
                 aria-controls={`dropdown-${group.id}`}
-                onClick={() => setOpenDropdown((prev) => (prev === group.id ? null : group.id))}
+                onClick={() => handleToggleGroup(group.id)}
               >
                 <span>{group.label}</span>
                 <span className="ism-chevron" aria-hidden="true">
@@ -191,12 +186,9 @@ export default function Navbar() {
                     <li key={item.href} className="ism-dropdown-item">
                       <Link
                         href={item.href}
-                        className={`ism-dropdown-link ${isActive ? "is-active" : ""}`}
+                        className={`ism-dropdown-link${isActive ? " is-active" : ""}`}
                         aria-current={isActive ? "page" : undefined}
-                        onClick={() => {
-                          setOpenDropdown(null);
-                          setMobileMenuOpen(false);
-                        }}
+                        onClick={handleCloseAll}
                       >
                         {item.label}
                       </Link>

@@ -1,5 +1,8 @@
-import { authorize, assignedRecordFilter } from "../../../../lib/authorization.js";
-import { createAcademicRecordHandlers } from "../../../../lib/academicRecords.js";
+import {
+  authorize,
+  assignedRecordFilter,
+} from '../../../../lib/authorization.js';
+import { createAcademicRecordHandlers } from '../../../../lib/academicRecords.js';
 
 const handlers = createAcademicRecordHandlers(authorize, assignedRecordFilter);
 

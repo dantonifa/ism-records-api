@@ -1,0 +1,401 @@
+/* ==========================================================================
+   DISCOVER PAGE (/discover)
+   ========================================================================== */
+
+.discoverMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 20px auto;
+  background-color: #f3f3f3;
+  box-sizing: border-box;
+}
+
+.pageTitle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 40px;
+  font-weight: bold;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding: 0 10px;
+}
+
+.activityCard {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  border: 2px solid black;
+  background-color: rgba(238, 255, 192, 0.816);
+  box-sizing: border-box;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  padding: 15px 20px;
+  box-sizing: border-box;
+}
+
+.cardText h2 {
+  font-size: 35px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.cardText p {
+  font-size: 25px;
+  line-height: 2;
+  font-weight: bold;
+  text-align: justify;
+  margin: 0;
+}
+
+.cardMedia {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.cardMedia img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  overflow: hidden;
+}
+
+.searchSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 10px auto;
+  padding-bottom: 15px;
+  border: 2px solid black;
+  background-color: white;
+  box-sizing: border-box;
+}
+
+.searchSection h2 {
+  width: 100%;
+  text-align: center;
+  font-size: 40px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.searchForm {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.searchInput {
+  width: 60%;
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid black;
+  box-sizing: border-box;
+}
+
+.searchButton {
+  width: 30%;
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid black;
+  background-color: aliceblue;
+  color: black;
+  cursor: pointer;
+}
+
+.searchButton:hover {
+  background-color: rgb(21, 207, 231);
+}
+
+.resultsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 15px;
+  box-sizing: border-box;
+}
+
+.resultsList {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+/* ==========================================================================
+   REGISTER PAGE (/register)
+   ========================================================================== */
+
+.registerMain {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 20px auto;
+  padding-top: 0;
+  box-sizing: border-box;
+}
+
+.registerForm {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: white;
+  margin: 0 auto;
+  padding: 1.5rem 20px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.formHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 25px;
+  margin-bottom: 1rem;
+}
+
+.formHeader h1,
+.formHeader h2 {
+  font-size: 32px;
+  margin: 0 0 0.5rem;
+}
+
+.smaller {
+  display: block;
+  font-size: 18px;
+  margin: 0;
+}
+
+.fieldLabel {
+  display: block;
+  width: 100%;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.req::after {
+  font-size: 15px;
+  content: " *️⃣";
+}
+
+.fieldInput,
+.fieldSelect {
+  display: block;
+  width: 100%;
+  height: 50px;
+  font-size: 20px;
+  margin-bottom: 18px;
+  padding: 0 12px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.submitButton {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #00bcd4;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 8px;
+  padding: 10px 16px;
+  width: 100%;
+  height: 50px;
+  transition: background-color 0.25s ease;
+}
+
+.submitButton:hover {
+  background-color: #0097a7;
+}
+
+.statusCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.5rem;
+  background-color: #e8f5e9;
+  border: 2px solid #2e7d32;
+  border-radius: 8px;
+  font-size: 20px;
+  box-sizing: border-box;
+}
+
+.statusCard p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.errorText {
+  color: #b71c1c;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.successText {
+  color: #1b5e20;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   MOBILE STYLES (max-width: 480px)
+   ========================================================================== */
+
+@media screen and (max-width: 480px) {
+  .discoverMain {
+    background-color: transparent;
+    margin: 10px auto;
+  }
+
+  .pageTitle {
+    font-size: 30px;
+    padding: 0 10px;
+    margin: 10px auto;
+  }
+
+  .activityCard {
+    flex-direction: column;
+    width: 90%;
+    margin: 20px auto;
+    padding: 10px;
+    border: 2px solid black;
+    border-radius: 10px;
+    background-color: white;
+  }
+
+  .cardText {
+    width: 100%;
+    padding: 5px 10px;
+  }
+
+  .cardText h2 {
+    font-size: 30px;
+    padding: 0 10px;
+  }
+
+  .cardText p {
+    font-size: 25px;
+    line-height: 1.5;
+    text-align: justify;
+    padding: 0 10px;
+  }
+
+  .cardMedia {
+    width: 100%;
+    padding: 0 10px;
+  }
+
+  .cardMedia img {
+    margin: 10px 0;
+    border: 2px solid black;
+    border-radius: 10px;
+  }
+
+  .searchSection {
+    width: 90%;
+    margin: 20px auto;
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .searchSection h2 {
+    font-size: 30px;
+  }
+
+  .searchInput {
+    width: 95%;
+    font-size: 20px;
+  }
+
+  .searchButton {
+    width: 80%;
+    font-size: 22px;
+  }
+
+  .registerMain {
+    margin-top: 0;
+    margin-bottom: 16px;
+  }
+
+  .registerForm {
+    padding: 1rem 14px;
+    border-radius: 0;
+  }
+
+  .formHeader {
+    font-size: 20px;
+  }
+
+  .formHeader h1,
+  .formHeader h2 {
+    font-size: 24px;
+  }
+
+  .smaller {
+    font-size: 16px;
+  }
+
+  .fieldLabel {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+
+  .fieldInput,
+  .fieldSelect {
+    font-size: 18px;
+    height: 46px;
+    margin-bottom: 16px;
+  }
+
+  .submitButton {
+    font-size: 18px;
+    height: 46px;
+  }
+
+  .statusCard {
+    font-size: 18px;
+    padding: 1.1rem;
+  }
+}

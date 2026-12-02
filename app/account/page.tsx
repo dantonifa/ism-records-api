@@ -1,10 +1,14 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
-import FormField from "../../components/students/FormField";
-import { ErrorMessage, LoadingState, SuccessMessage } from "../../components/students/Feedback";
-import { apiRequest } from "../../lib/apiRequest";
+import Link from 'next/link';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import FormField from '../../components/students/FormField';
+import {
+  ErrorMessage,
+  LoadingState,
+  SuccessMessage,
+} from '../../components/students/Feedback';
+import { apiRequest } from '../../lib/apiRequest';
 
 interface Account {
   id: string;
@@ -20,30 +24,43 @@ interface Status {
 
 export default function AccountPage() {
   const [account, setAccount] = useState<Account | null>(null);
-  const [loadError, setLoadError] = useState("");
+  const [name, setName] = useState('');
+  const nameEdits = useRef(0);
+  const [savingName, setSavingName] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [profileStatus, setProfileStatus] = useState<Status>({});
   const [passwordStatus, setPasswordStatus] = useState<Status>({});
 
   useEffect(() => {
-    apiRequest<Account>("/api/account", {}, "Unable to load your account.")
-      .then((result) => setAccount(result.data))
+    apiRequest<Account>('/api/account', {}, 'Unable to load your account.')
+      .then((result) => {
+        setAccount(result.data);
+        setName(result.data.name);
+      })
       .catch((error: Error) => setLoadError(error.message));
   }, []);
 
   async function updateName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (savingName) return;
+    const submittedEdits = nameEdits.current;
+    setSavingName(true);
     setProfileStatus({});
-    const form = new FormData(event.currentTarget);
     try {
       const result = await apiRequest<Account>(
-        "/api/account",
-        { method: "PATCH", body: JSON.stringify({ name: form.get("name") }) },
-        "Unable to update your name.",
+        '/api/account',
+        { method: 'PATCH', body: JSON.stringify({ name }) },
+        'Unable to update your name.'
       );
       setAccount(result.data);
-      setProfileStatus({ success: result.message });
+      if (nameEdits.current === submittedEdits) {
+        setName(result.data.name);
+        setProfileStatus({ success: result.message });
+      }
     } catch (error) {
       setProfileStatus({ error: (error as Error).message });
+    } finally {
+      setSavingName(false);
     }
   }
 
@@ -52,21 +69,21 @@ export default function AccountPage() {
     setPasswordStatus({});
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
-    if (form.get("newPassword") !== form.get("confirmPassword")) {
-      setPasswordStatus({ error: "New passwords do not match." });
+    if (form.get('newPassword') !== form.get('confirmPassword')) {
+      setPasswordStatus({ error: 'New passwords do not match.' });
       return;
     }
     try {
       const result = await apiRequest(
-        "/api/account/password",
+        '/api/account/password',
         {
-          method: "PUT",
+          method: 'PUT',
           body: JSON.stringify({
-            currentPassword: form.get("currentPassword"),
-            newPassword: form.get("newPassword"),
+            currentPassword: form.get('currentPassword'),
+            newPassword: form.get('newPassword'),
           }),
         },
-        "Unable to change your password.",
+        'Unable to change your password.'
       );
       formElement.reset();
       setPasswordStatus({ success: result.message });
@@ -77,17 +94,24 @@ export default function AccountPage() {
 
   return (
     <main className="student-page">
-      <Link className="student-back" href="/">Back to home</Link>
+      <Link className="student-back" href="/">
+        Back to home
+      </Link>
       <header className="student-header">
         <h1>My account</h1>
       </header>
 
       {loadError ? <ErrorMessage message={loadError} /> : null}
-      {!account && !loadError ? <LoadingState message="Loading your account..." /> : null}
+      {!account && !loadError ? (
+        <LoadingState message="Loading your account..." />
+      ) : null}
 
       {account ? (
         <>
-          <section className="student-panel student-profile" aria-labelledby="details-heading">
+          <section
+            className="student-panel student-profile"
+            aria-labelledby="details-heading"
+          >
             <h2 id="details-heading">Account details</h2>
             <dl>
               <dt>Name</dt>
@@ -106,7 +130,12 @@ export default function AccountPage() {
                 <input
                   id="account-name"
                   name="name"
-                  defaultValue={account.name}
+                  value={name}
+                  onChange={(event) => {
+                    nameEdits.current += 1;
+                    setName(event.target.value);
+                    setProfileStatus({});
+                  }}
                   required
                   minLength={2}
                   maxLength={100}
@@ -115,13 +144,19 @@ export default function AccountPage() {
               </FormField>
               <ErrorMessage message={profileStatus.error} />
               <SuccessMessage message={profileStatus.success} />
-              <button type="submit">Save name</button>
+              <button type="submit" disabled={savingName}>
+                {savingName ? 'Saving...' : 'Save name'}
+              </button>
             </form>
           </section>
 
           <section className="student-panel" aria-labelledby="password-heading">
             <h2 id="password-heading">Change password</h2>
-            <form className="student-form" onSubmit={changePassword}>
+            <form
+              className="student-form"
+              onSubmit={changePassword}
+              onChange={() => setPasswordStatus({})}
+            >
               <FormField id="current-password" label="Current password">
                 <input
                   id="current-password"
@@ -131,7 +166,11 @@ export default function AccountPage() {
                   autoComplete="current-password"
                 />
               </FormField>
-              <FormField id="new-password" label="New password" hint="At least 8 characters.">
+              <FormField
+                id="new-password"
+                label="New password"
+                hint="At least 8 characters."
+              >
                 <input
                   id="new-password"
                   name="newPassword"

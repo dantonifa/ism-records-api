@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export default function SiteFooter() {
+export default function SiteFooter({ userCount = null, showUserCount = false }) {
   const year = new Date().getFullYear();
 
   return (
@@ -31,6 +31,12 @@ export default function SiteFooter() {
       </div>
       <div id="update">
         <p>Academic records platform for school staff</p>
+        {showUserCount ? (
+          <p className="review_count">
+            Number of registered users:{" "}
+            <span>{userCount ?? "Unavailable"}</span>
+          </p>
+        ) : null}
       </div>
     </footer>
   );

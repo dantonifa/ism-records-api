@@ -1,53 +1,89 @@
-"use client";
+'use client';
 
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { signIn } from "next-auth/react";
-import SiteHeader from "../../components/SiteHeader";
-import SiteFooter from "../../components/SiteFooter";
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import SiteHeader from '../../components/SiteHeader';
+import SiteFooter from '../../components/SiteFooter';
+import '../students/students.css';
 
 export default function LoginPage() {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("");
+    if (submitting) return;
+
+    setMessage('');
+    setSubmitting(true);
+
     const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') ?? '')
+      .trim()
+      .toLowerCase();
+    const password = String(form.get('password') ?? '');
+
     try {
-      const result = await signIn("credentials", {
-        email: form.get("email"),
-        password: form.get("password"),
-        redirect: false,
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email, password }),
       });
-      if (!result?.ok) {
-        setMessage("Sign-in failed. Check your details and confirm your account is approved.");
-      } else {
-        window.location.assign("/");
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setMessage(
+          data?.error ||
+            'Sign-in failed. Check your details and confirm your account is approved.'
+        );
+        setSubmitting(false);
+        return;
       }
+
+      window.location.assign('/');
     } catch {
-      setMessage("Unable to sign in. Please try again.");
+      setMessage('Unable to sign in. Please try again.');
+      setSubmitting(false);
     }
   }
 
   return (
     <>
       <SiteHeader />
-      <main className="site-main">
-        <section className="auth-panel">
+      <main className="student-page student-page-narrow">
+        <section className="student-panel">
           <h1>Sign in</h1>
           <p>Use your approved staff account to access the academic records platform.</p>
-          <form className="auth-form" onSubmit={submit}>
-            <label>
+          <form className="student-form" onSubmit={submit}>
+            <label className="student-field" htmlFor="login-email">
               Email
-              <input name="email" type="email" required autoComplete="email" />
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+              />
             </label>
-            <label>
+            <label className="student-field" htmlFor="login-password">
               Password
-              <input name="password" type="password" required autoComplete="current-password" />
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+              />
             </label>
-            <button type="submit">Sign in</button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign in'}
+            </button>
           </form>
-          <p role="status">{message}</p>
+          <p role="status" className="student-status student-field-error">
+            {message}
+          </p>
           <p>
             <Link href="/signup">Request an account</Link>
           </p>

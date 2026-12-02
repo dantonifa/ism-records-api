@@ -1,8 +1,18 @@
 import Image from "next/image";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import { getRegisteredUserCount } from "../lib/userCount";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  let userCount;
+  try {
+    userCount = await getRegisteredUserCount();
+  } catch (error) {
+    console.error("Unable to count registered users:", error.name);
+  }
+
   return (
     <>
       <SiteHeader />
@@ -68,7 +78,7 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter showUserCount userCount={userCount} />
     </>
   );
 }

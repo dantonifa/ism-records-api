@@ -1,1 +1,1 @@
-export { default } from "../../../../components/courses/AdminLayout";
+export { default } from '../../../../components/courses/AdminLayout';
