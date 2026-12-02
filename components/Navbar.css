@@ -17,6 +17,7 @@
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.75rem;
+  font-family: Arial, sans-serif;
   font-size: 1.25rem;
   cursor: pointer;
 }
@@ -42,7 +43,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.55rem 0.95rem;
-  font-family: 'Lato', sans-serif;
+  font-family: inherit;
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -73,6 +74,7 @@
 }
 
 .ism-chevron {
+  font-family: Arial, sans-serif;
   font-size: 0.8rem;
   transition: transform 0.15s ease;
 }
@@ -122,7 +124,7 @@
   width: 100%;
   text-align: left;
   padding: 0.55rem 0.8rem;
-  font-family: 'Lato', sans-serif;
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   color: #1e293b;
@@ -149,7 +151,7 @@
 }
 
 .ism-signout-btn {
-  color: #b91c1c;
+  color: #991b1b;
   font-weight: 700;
 }
 

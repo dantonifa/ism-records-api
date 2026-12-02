@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import '../students/students.css';
 import { signIn } from 'next-auth/react';
+import '../students/students.css';
 
 export default function LoginPage() {
   const [message, setMessage] = useState('');
@@ -28,8 +28,10 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      if (!result || result.error) {
-        setMessage('Invalid email or password.');
+      if (!result?.ok || result.error) {
+        setMessage(
+          'Sign-in failed. Check your details and confirm your account is approved.'
+        );
         setSubmitting(false);
         return;
       }
