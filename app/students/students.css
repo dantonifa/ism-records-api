@@ -108,7 +108,7 @@
 
 .student-header p {
   margin: 0;
-  color: #52717a;
+  color: #355863;
 }
 
 .student-actions {
@@ -278,7 +278,7 @@ label.student-field > textarea {
 }
 
 .student-hint {
-  color: #52717a;
+  color: #355863;
 }
 
 .student-field-error,
@@ -306,7 +306,7 @@ label.student-field > textarea {
 .student-loading,
 .student-empty {
   margin: 1rem 0 0;
-  color: #52717a;
+  color: #355863;
 }
 
 .student-table-wrap {
@@ -331,7 +331,7 @@ label.student-field > textarea {
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #52717a;
+  color: #355863;
 }
 
 .student-table a {
@@ -354,7 +354,7 @@ label.student-field > textarea {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #52717a;
+  color: #355863;
 }
 
 .student-profile dd {

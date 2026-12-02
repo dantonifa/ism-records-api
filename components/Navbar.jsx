@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SignOutButton from "./SignOutButton";
 import "./Navbar.css";
 
 const NAV_GROUPS = [
@@ -38,7 +39,8 @@ const NAV_GROUPS = [
     label: "ACCOUNT",
     items: [
       { label: "Admin", href: "/admin" },
-      { label: "Sign In", href: "/api/auth/signin", externalStatic: true },
+      { label: "Account", href: "/account" },
+      { label: "Sign In", href: "/login" },
     ],
   },
 ];
@@ -160,6 +162,11 @@ export default function Navbar() {
                     </li>
                   );
                 })}
+                {group.id === "account" && (
+                  <li className="ism-dropdown-item">
+                    <SignOutButton className="ism-dropdown-link ism-signout-btn" />
+                  </li>
+                )}
               </ul>
             </li>
           );
