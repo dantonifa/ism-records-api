@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import FormField from "../../components/students/FormField";
 import { ErrorMessage, LoadingState, SuccessMessage } from "../../components/students/Feedback";
 import { apiRequest } from "../../lib/apiRequest";
@@ -21,6 +21,8 @@ interface Status {
 export default function AccountPage() {
   const [account, setAccount] = useState<Account | null>(null);
   const [name, setName] = useState("");
+  const nameEdits = useRef(0);
+  const [savingName, setSavingName] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [profileStatus, setProfileStatus] = useState<Status>({});
   const [passwordStatus, setPasswordStatus] = useState<Status>({});
@@ -36,6 +38,9 @@ export default function AccountPage() {
 
   async function updateName(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (savingName) return;
+    const submittedEdits = nameEdits.current;
+    setSavingName(true);
     setProfileStatus({});
     try {
       const result = await apiRequest<Account>(
@@ -44,10 +49,14 @@ export default function AccountPage() {
         "Unable to update your name.",
       );
       setAccount(result.data);
-      setName(result.data.name);
-      setProfileStatus({ success: result.message });
+      if (nameEdits.current === submittedEdits) {
+        setName(result.data.name);
+        setProfileStatus({ success: result.message });
+      }
     } catch (error) {
       setProfileStatus({ error: (error as Error).message });
+    } finally {
+      setSavingName(false);
     }
   }
 
@@ -112,6 +121,7 @@ export default function AccountPage() {
                   name="name"
                   value={name}
                   onChange={(event) => {
+                    nameEdits.current += 1;
                     setName(event.target.value);
                     setProfileStatus({});
                   }}
@@ -123,7 +133,7 @@ export default function AccountPage() {
               </FormField>
               <ErrorMessage message={profileStatus.error} />
               <SuccessMessage message={profileStatus.success} />
-              <button type="submit">Save name</button>
+              <button type="submit" disabled={savingName}>{savingName ? "Saving..." : "Save name"}</button>
             </form>
           </section>
 
