@@ -188,7 +188,12 @@ The workflow keeps submitted grades pending until an authorized reviewer
 approves them.
 
 Before a demo, configure the deployment and provision approved demo accounts
-for the roles being demonstrated. Use fictional student information and share
+for the roles being demonstrated. Run `npm run seed:demo` with `MONGODB_URI`
+and a `DEMO_PASSWORD` environment variable (8-72 characters, never committed)
+to create fictional demo accounts — administrator, staff, and an assigned
+teacher — plus sample students, courses, enrollments, and an academic record.
+The script keeps existing data and can be run repeatedly.
+Use fictional student information and share
 temporary credentials securely with the grader; do not put credentials in the
 repository. Tell the grader the application uses Auth.js v5 and provide the
 deployment URL and role-specific steps needed to access the demo.
