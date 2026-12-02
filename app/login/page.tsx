@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { signIn } from 'next-auth/react';
 
 export default function LoginPage() {
   const [message, setMessage] = useState('');
@@ -20,17 +21,14 @@ export default function LoginPage() {
     const password = String(form.get('password') ?? '');
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ email, password }),
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
       });
 
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        setMessage(data?.error || 'Sign-in failed.');
+      if (!result || result.error) {
+        setMessage('Invalid email or password.');
         setSubmitting(false);
         return;
       }
@@ -41,6 +39,7 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   }
+  // ...rest of your JSX stays identical
 
   return (
     <main>
