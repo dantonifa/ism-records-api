@@ -11,6 +11,7 @@ const assignmentSchema = z
   .object({
     teacherId: z.string(),
     subjectId: z.string().trim().min(1).max(100),
+    gradeLevel: z.string().trim().min(1).max(40),
     courseSection: z.string().trim().min(1).max(20),
     year: z.number().int().min(2000).max(2100),
     studentIds: z.array(z.string().trim().min(1).max(40)).min(1).max(200),
@@ -55,7 +56,7 @@ export async function PUT(request) {
         { status: 400 }
       );
     }
-    const { teacherId, courseSection, year, studentIds } = parsed.data;
+    const { teacherId, courseSection, year, studentIds, gradeLevel } = parsed.data;
     const subjectId = parsed.data.subjectId.toUpperCase();
     if (new Set(studentIds).size !== studentIds.length) {
       return Response.json(
@@ -71,6 +72,7 @@ export async function PUT(request) {
     }
     const students = await Student.find({
       studentId: { $in: studentIds },
+      gradeLevel,
       section: courseSection,
       year,
       status: 'active',
@@ -79,7 +81,7 @@ export async function PUT(request) {
       return Response.json(
         {
           success: false,
-          error: 'All students must belong to this section and year',
+          error: 'All students must belong to this grade level, section, and year',
         },
         { status: 400 }
       );
@@ -108,6 +110,7 @@ export async function PUT(request) {
     const existing = await TeachingAssignment.find({
       teacherId,
       subjectId: new RegExp(`^${escapedCode}$`, 'i'),
+      gradeLevel,
       courseSection,
       year,
     })
@@ -125,8 +128,8 @@ export async function PUT(request) {
     const data = await TeachingAssignment.findOneAndUpdate(
       existing.length
         ? { _id: existing[0]._id }
-        : { teacherId, subjectId, courseSection, year },
-      { $set: { teacherId, subjectId, courseSection, year, studentIds } },
+        : { teacherId, subjectId, courseSection, year, gradeLevel },
+      { $set: { teacherId, subjectId, courseSection, year, gradeLevel, studentIds } },
       { upsert: true, new: true, runValidators: true }
     );
     return Response.json({ success: true, data });

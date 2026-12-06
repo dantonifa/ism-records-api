@@ -16,6 +16,7 @@ const ALLOWED_TERMS = new Set([
 const submissionFields = new Set([
   'teacherId',
   'subjectId',
+  'gradeLevel',
   'courseSection',
   'term',
   'year',
@@ -47,6 +48,12 @@ function validateGradeSubmission(body) {
 
   if (!isNonEmptyString(body.subjectId)) {
     return { error: 'subjectId is required and must be a non-empty string' };
+  }
+
+  if (!isNonEmptyString(body.gradeLevel) || body.gradeLevel.trim().length > 40) {
+    return {
+      error: 'gradeLevel is required and must be a string of at most 40 characters',
+    };
   }
 
   if (!isNonEmptyString(body.courseSection)) {
@@ -115,6 +122,7 @@ function validateGradeSubmission(body) {
   const normalizedBody = {
     ...body,
     subjectId: body.subjectId.trim(),
+    gradeLevel: body.gradeLevel.trim(),
     courseSection: body.courseSection.trim(),
     term: body.term.trim(),
     grades: body.grades.map((grade) => ({

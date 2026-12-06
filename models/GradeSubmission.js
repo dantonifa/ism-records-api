@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const gradeSubmissionSchema = new mongoose.Schema({
@@ -7,6 +8,12 @@ const gradeSubmissionSchema = new mongoose.Schema({
     required: true,
   },
   subjectId: { type: String, required: true },
+  gradeLevel: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 40,
+  },
   courseSection: { type: String, required: true },
   term: { type: String },
   year: { type: Number },
