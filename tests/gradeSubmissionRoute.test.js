@@ -24,6 +24,7 @@ test('grade submission requires a teacher and an assigned roster', async (t) => 
   const teacherId = new mongoose.Types.ObjectId();
   const payload = {
     subjectId: 'math',
+    gradeLevel: '10',
     courseSection: 'A',
     year: 2026,
     term: 'Q1',
@@ -45,7 +46,16 @@ test('grade submission requires a teacher and an assigned roster', async (t) => 
   t.mock.method(mongoose, 'connect', async () => mongoose);
   let assigned = false;
   t.mock.method(TeachingAssignment, 'findOne', () => ({
-    lean: async () => (assigned ? { studentIds: ['student-1'] } : null),
+    lean: async () =>
+      assigned
+        ? {
+            subjectId: 'MATH',
+            gradeLevel: '10',
+            courseSection: 'A',
+            year: 2026,
+            studentIds: ['student-1'],
+          }
+        : null,
   }));
   t.mock.method(Student, 'find', () => ({
     lean: async () => [{ _id: new mongoose.Types.ObjectId() }],

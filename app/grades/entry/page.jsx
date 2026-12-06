@@ -45,6 +45,7 @@ export default function GradeEntryPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           subjectId: assignment.subjectId,
+          gradeLevel: assignment.gradeLevel,
           courseSection: assignment.courseSection,
           year: assignment.year,
           term: form.get('term'),
@@ -114,7 +115,8 @@ export default function GradeEntryPage() {
                 <option value="">Select a class</option>
                 {assignments.map((item) => (
                   <option key={item._id} value={item._id}>
-                    {item.subjectId} — {item.courseSection} ({item.year})
+                    {item.subjectId} — {item.gradeLevel} {item.courseSection} (
+                    {item.year})
                   </option>
                 ))}
               </select>

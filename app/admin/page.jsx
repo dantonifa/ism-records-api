@@ -221,6 +221,7 @@ export default function AdminPage() {
               {
                 teacherId: form.get('teacherId'),
                 subjectId: form.get('subjectId'),
+                gradeLevel: form.get('gradeLevel'),
                 courseSection: form.get('courseSection'),
                 year: Number(form.get('year')),
                 studentIds: String(form.get('studentIds'))
@@ -248,6 +249,9 @@ export default function AdminPage() {
               Course code <input name="subjectId" required />
             </label>
             <label className="student-field">
+              Grade level <input name="gradeLevel" required />
+            </label>
+            <label className="student-field">
               Section <input name="courseSection" required />
             </label>
             <label className="student-field">
@@ -268,7 +272,8 @@ export default function AdminPage() {
           <p className="student-inline-actions" key={item._id}>
             {teachers.find((teacher) => teacher._id === item.teacherId)?.name ||
               'Teacher'}{' '}
-            — {item.subjectId}, {item.courseSection}, {item.year}{' '}
+            — {item.subjectId}, {item.gradeLevel}, {item.courseSection},{' '}
+            {item.year}{' '}
             <button
               type="button"
               disabled={saving}

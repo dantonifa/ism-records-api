@@ -6,14 +6,44 @@ const assignmentSchema = new mongoose.Schema({
     ref: 'Teacher',
     required: true,
   },
-  subjectId: { type: String, required: true, trim: true },
-  courseSection: { type: String, required: true, trim: true },
-  year: { type: Number, required: true },
-  studentIds: [{ type: String, required: true, trim: true }],
+  subjectId: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  gradeLevel: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 40,
+  },
+  courseSection: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 20,
+  },
+  year: {
+    type: Number,
+    required: true,
+  },
+  studentIds: [
+    {
+      type: String,
+      required: true,
+      trim: true,
+    },
+  ],
 });
 
 assignmentSchema.index(
-  { teacherId: 1, subjectId: 1, courseSection: 1, year: 1 },
+  {
+    teacherId: 1,
+    subjectId: 1,
+    gradeLevel: 1,
+    courseSection: 1,
+    year: 1,
+  },
   { unique: true }
 );
 
