@@ -7,6 +7,7 @@ function submission(overrides = {}) {
   return new GradeSubmission({
     teacherId: new mongoose.Types.ObjectId(),
     subjectId: 'math',
+    gradeLevel: '10',
     courseSection: 'A',
     term: 'Q1',
     grades: [{ studentId: 'student-1', score: 85 }],
@@ -29,6 +30,7 @@ test('validates the required identifiers and grade fields', () => {
   const error = submission({
     teacherId: undefined,
     subjectId: undefined,
+    gradeLevel: undefined,
     courseSection: undefined,
     grades: [{}],
   }).validateSync();
@@ -36,6 +38,7 @@ test('validates the required identifiers and grade fields', () => {
   for (const path of [
     'teacherId',
     'subjectId',
+    'gradeLevel',
     'courseSection',
     'grades.0.studentId',
     'grades.0.score',

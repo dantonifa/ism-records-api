@@ -80,6 +80,7 @@ test(
         {
           teacherId,
           subjectId: 'math',
+          gradeLevel: '10',
           courseSection: 'A',
           term: 'Q1',
           year: 2026,
@@ -90,6 +91,7 @@ test(
         {
           teacherId,
           subjectId: 'math',
+          gradeLevel: '10',
           courseSection: 'A',
           term: 'Q1',
           year: 2026,

@@ -18,6 +18,7 @@ test('grade resources enforce access and send changes for review', async (t) => 
     _id: new mongoose.Types.ObjectId(),
     studentId: 'synthetic-1',
     course: 'MATH',
+    grado: '10',
     seccion: 'A',
     year: 2026,
     grades: { parcial1: 0, parcial2: null },
@@ -90,7 +91,13 @@ test('grade resources enforce access and send changes for review', async (t) => 
   );
 
   t.mock.method(TeachingAssignment, 'findOne', () => ({
-    lean: async () => ({ subjectId: 'MATH', studentIds: ['synthetic-1'] }),
+    lean: async () => ({
+      subjectId: 'MATH',
+      gradeLevel: '10',
+      courseSection: 'A',
+      year: 2026,
+      studentIds: ['synthetic-1'],
+    }),
   }));
   t.mock.method(Student, 'find', () => ({
     lean: async () => [{ _id: 'student' }],
