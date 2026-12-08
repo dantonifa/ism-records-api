@@ -29,9 +29,11 @@ open [localhost:3000](http://localhost:3000). For a production build outside
 Vercel, also set `AUTH_URL` to the application's public origin. Obtain secrets
 securely and never commit them.
 
-The Next.js app is deployed on [Vercel](https://ism-records-api.vercel.app/).
-Configure `MONGODB_URI` and `AUTH_SECRET` in the appropriate Vercel environments
-and deploy the reviewed `main` branch.
+The Next.js app is deployed on
+[Vercel](https://ism-records-api-mu.vercel.app/). Configure `MONGODB_URI`,
+`AUTH_SECRET`, and `AUTH_URL=https://ism-records-api-mu.vercel.app` in the
+Vercel project environment variables, then redeploy the reviewed `main`
+branch. Without `AUTH_SECRET`, Auth.js returns `/login?error=Configuration`.
 
 ## Demo and access
 
