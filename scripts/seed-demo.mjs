@@ -145,12 +145,14 @@ async function main() {
     {
       teacherId: teacher._id,
       subjectId: 'MATH101',
+      gradeLevel: '10',
       courseSection: 'A',
       year: YEAR,
     },
     {
       teacherId: teacher._id,
       subjectId: 'MATH101',
+      gradeLevel: '10',
       courseSection: 'A',
       year: YEAR,
       studentIds: ['STU-DEMO-001', 'STU-DEMO-002'],

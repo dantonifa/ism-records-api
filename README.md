@@ -44,14 +44,21 @@ student and enroll them; an administrator assigns the enrolled student to a
 teacher. The teacher submits grades for staff review, and approved grades
 appear in the student's academic history.
 
-For a grader walkthrough, provision approved demo accounts and use fictional
-data. Set `MONGODB_URI` and `DEMO_PASSWORD` (8–72 characters) in the environment,
-then run `npm run seed:demo` to create demo administrator, staff, and teacher
-accounts and sample records. The script keeps existing accounts and their
-passwords; it may link an existing demo teacher account to its teacher record.
-Share the working credentials securely, not in the repository. Sign in at
-`/login`, then use `/admin`, `/students`, `/courses`, `/enrollments`,
+Auth provider: Auth.js v5 (Credentials). Sign in at `/login` on the deployed
+app or a local run, then use `/admin`, `/students`, `/courses`, `/enrollments`,
 `/grades/entry`, and `/grades/review` to follow the roles above.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `demo.admin@example.invalid` | `GraderDemo2026!` |
+| Staff | `demo.staff@example.invalid` | `GraderDemo2026!` |
+| Teacher | `demo.teacher@example.invalid` | `GraderDemo2026!` |
+
+These accounts and sample records were created with `npm run seed:demo`. To
+reseed locally, set `MONGODB_URI` and `DEMO_PASSWORD` (8–72 characters) in the
+environment, then run `npm run seed:demo`. The script keeps existing accounts
+and their passwords; it may link an existing demo teacher account to its
+teacher record.
 
 Newly registered accounts remain inactive until an administrator approves them.
 To establish the first administrator, register an account and have a trusted
