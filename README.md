@@ -50,11 +50,9 @@ Auth provider: Auth.js v5 (Credentials). Sign in at `/login` on the deployed
 app or a local run, then use `/admin`, `/students`, `/courses`, `/enrollments`,
 `/grades/entry`, and `/grades/review` to follow the roles above.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `demo.admin@example.invalid` | `GraderDemo2026!` |
-| Staff | `demo.staff@example.invalid` | `GraderDemo2026!` |
-| Teacher | `demo.teacher@example.invalid` | `GraderDemo2026!` |
+Demo administrator, staff, and teacher accounts are available for the
+walkthrough. Their access credentials are kept in the team's shared documents,
+not in this repository.
 
 These accounts and sample records were created with `npm run seed:demo`. To
 reseed locally, set `MONGODB_URI` and `DEMO_PASSWORD` (8–72 characters) in the
